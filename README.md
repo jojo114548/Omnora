@@ -111,7 +111,7 @@ Omnora/
 Substitua `SEU-USUARIO` pelo nome da conta ou organização que hospeda o repositório:
 
 ```bash
-git clone https://github.com/SEU-USUARIO/Omnora.git
+git clone https://github.com/jojo114548/Omnora.git
 cd Omnora
 ```
 
@@ -268,6 +268,4 @@ A aplicação utiliza `FLASK_ENV=development` para habilitar o modo de desenvolv
 
 
 
-=======
-# Omnora
->>>>>>> b6b6de70f1349d0d258c492ab39349c4cbfeadae
+
