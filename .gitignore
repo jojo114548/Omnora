@@ -1,0 +1,104 @@
+# ==============================
+# VARIÁVEIS DE AMBIENTE E SEGREDOS
+# ==============================
+.env
+.env.*
+!.env.example
+
+# Certificados e chaves privadas
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ==============================
+# PYTHON
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Ambientes virtuais
+venv/
+.venv/
+env/
+ENV/
+
+# Distribuição e pacotes
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+
+# ==============================
+# FLASK
+# ==============================
+instance/
+.webassets-cache/
+
+# ==============================
+# TESTES E COBERTURA
+# ==============================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+nosetests.xml
+
+# ==============================
+# BANCO DE DADOS E BACKUPS
+# ==============================
+*.dump
+*.backup
+*.bak
+*.sql.gz
+backup/
+backups/
+
+# ==============================
+# UPLOADS E ARQUIVOS GERADOS
+# ==============================
+static/imgs/*
+!static/imgs/.gitkeep
+
+
+static/uploads/
+uploads/
+*.log
+
+# ==============================
+# EDITORES E IDE
+# ==============================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==============================
+# SISTEMA OPERACIONAL
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# DOCUMENTAÇÃO TEMPORÁRIA
+# ==============================
+*.tmp
+*.temp
+
+# ==============================
+# BANCO DE DADOS - EXCEÇÃO CONTROLADA
+# ==============================
+# Ignora scripts SQL em geral; mantém apenas o schema público.
+*.sql
+!databases/
+!databases/Omnora.sql
+
+# Configurações locais adicionais
+.env.local
+.env.production
