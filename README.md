@@ -421,8 +421,4 @@ O **Omnora** é um projeto de desenvolvimento web que reúne conceitos de progra
 
 O desenvolvimento permitiu aplicar conhecimentos de Python, Flask, PostgreSQL, JavaScript, HTML, CSS e arquitetura de aplicações, além de trabalhar com recursos comuns em sistemas de gerenciamento.
 
----
 
-Desenvolvido como projeto acadêmico e de portfólio.
-
-**Repositório:** [github.com/jojo114548/Omnora](https://github.com/jojo114548/Omnora)
