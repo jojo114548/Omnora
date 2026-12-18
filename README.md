@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Omnora
 
 Sistema web para gestão de ambientes, equipamentos, eventos e agendamentos.
@@ -267,3 +268,6 @@ A aplicação utiliza `FLASK_ENV=development` para habilitar o modo de desenvolv
 
 
 
+=======
+# Omnora
+>>>>>>> b6b6de70f1349d0d258c492ab39349c4cbfeadae
