@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # Omnora
 
 Sistema web para gestão de ambientes, equipamentos, eventos e agendamentos.
