@@ -1,144 +1,330 @@
-    <link rel="stylesheet" href="/static/Css/modal_cadastrar_ambiente.css">
-    <div id="add-ambiente-modal" class="modalAdicionar" >
+<!--
+  ======================================================
+  MODAL DE ADICIONAR NOVO AMBIENTE — OMNORA (redesign)
+  ------------------------------------------------------
+  Preservado (usado pelo JS / Flask):
+  #add-ambiente-modal, .modalAdicionar (+ .active alternado pelo JS),
+  .modal-content, .modal-booking, .close, .booking-header,
+  #add-ambiente-form, .booking-form,
+  action="/novo-ambiente" method="POST" enctype="multipart/form-data",
+  #ambiente-image, #ambiente-name, #ambiente-type, #ambiente-status,
+  #ambiente-capacidade, #ambiente-area, #ambiente-localizacao,
+  #especificacoes-container (.recursos-container), .recurso-item,
+  .btn-add-recurso, #ambiente-descricao, .form-group, .form-row,
+  .form-actions, .btn-primary, .btn-secondary,
+  fecharModalAmbiente(), addrecursos(),
+  e todos os name / type / required / min / placeholder / opções.
 
-    <div class="modal-content modal-booking" >
-       <button class="close" onclick="fecharModalAmbiente()">
-           x
-        </button>
+  ATENÇÃO: a estrutura da linha .recurso-item (div > input[name="recursos[]"])
+  foi mantida IDÊNTICA, pois addrecursos() provavelmente cria novas linhas.
 
-        <div class="booking-header">
-            <h2 style="color: rgba(255, 255, 255, 0.9);">Adicionar Novo Ambiente</h2>
-          
-        </div>
+  Removidos os estilos inline antigos (cor do <h2> e fundo roxo do
+  botão Salvar), que sobrescreveriam o novo visual.
+  ======================================================
+-->
 
-        <form
-            id="add-ambiente-form"
-            class="booking-form"
-            action="/novo-ambiente"
-            method="POST"
-            enctype="multipart/form-data"
-        >
-            <!-- Imagem -->
-            <div class="form-group">
-                <label for="ambiente-image">Imagem do Ambiente</label>
-                <input type="file" id="ambiente-image" name="image" accept="image/*">
-            </div>
+<!-- Opcional: só inclua se a fonte Inter ainda não for carregada pelo sistema -->
+<!-- <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"> -->
 
-            <!-- Nome -->
-            <div class="form-group">
-                <label for="ambiente-name">Nome do Ambiente</label>
-                <input
-                    type="text"
-                    id="ambiente-name"
-                    name="name"
-                    placeholder="Ex: Sala de Reuniões A"
-                    required
-                >
-            </div>
+<link rel="stylesheet" href="/static/Css/modal_cadastrar_ambiente.css">
 
-            <!-- Tipo / Status -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="ambiente-type">Tipo</label>
-                    <select id="ambiente-type" name="type" required>
-                        <option value="">Selecione...</option>
-                        <option value="sala">Sala</option>
-                        <option value="laboratorio">Laboratório</option>
-                        <option value="auditorio">Auditório</option>
-                        <option value="estudio">Estúdio</option>
-                    </select>
-                </div>
+<div id="add-ambiente-modal" class="modalAdicionar">
 
-                <div class="form-group">
-                    <label for="ambiente-status">Status</label>
-                    <select id="ambiente-status" name="status" required>
-                        <option value="Disponivel">Disponível</option>
-                        <option value="ocupado">Ocupado</option>
-                        <option value="manutencao">Manutenção</option>
-                    </select>
-                </div>
-            </div>
+  <div class="modal-content modal-booking" role="dialog" aria-modal="true" aria-labelledby="ca-titulo">
 
-            <!-- Capacidade / Área -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="ambiente-capacidade">Capacidade</label>
-                    <input
-                        type="number"
-                        id="ambiente-capacidade"
-                        name="capacidade"
-                        placeholder="Ex: 20"
-                        min="1"
-                        required
-                    >
-                </div>
+    <!-- Botão fechar -->
+    <button type="button" class="close" aria-label="Fechar" onclick="fecharModalAmbiente()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
 
-                <div class="form-group">
-                    <label for="ambiente-area">Área</label>
-                    <input
-                        type="text"
-                        id="ambiente-area"
-                        name="area"
-                        placeholder="Ex: 35m²"
-                    >
-                </div>
-            </div>
-
-            <!-- Localização -->
-            <div class="form-group">
-                <label for="ambiente-localizacao">Localização</label>
-                <input
-                    type="text"
-                    id="ambiente-localizacao"
-                    name="localizacao"
-                    placeholder="Ex: 2º andar"
-                >
-            </div>
-
-            <div class="form-group">
-                <label>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    Recursos do Ambiente
-                </label>
-                
-                <div id="especificacoes-container" class="recursos-container">
-                    <div class="recurso-item">
-                        <input type="text" name="recursos[]" placeholder="Ex: Projetor, Ar-condicionado, Wi-Fi...">
-                    </div>
-                </div>
-                
-                <button type="button" class="btn-add-recurso" onclick="addrecursos()">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    Adicionar Recurso
-                </button>
-            </div>
-
-            <!-- Descrição -->
-            <div class="form-group">
-                <label for="ambiente-descricao">Descrição</label>
-                <textarea
-                    id="ambiente-descricao"
-                    name="descricao"
-                    rows="4"
-                    placeholder="Descrição do ambiente"
-                ></textarea>
-            </div>
-
-            <!-- Ações -->
-            <div class="form-actions">
-               
-                <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                    Salvar Ambiente
-                </button>
-            </div>
-        </form>
+    <!-- ================= CABEÇALHO ================= -->
+    <div class="booking-header">
+      <span class="ca-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20"/>
+          <path d="M8 7h4M8 11h4M8 15h4"/>
+        </svg>
+      </span>
+      <div class="ca-titulos">
+        <h2 id="ca-titulo">Adicionar Novo Ambiente</h2>
+        <p>Preencha as informações para cadastrar o ambiente</p>
+      </div>
     </div>
+
+    <!-- ================= FORMULÁRIO ================= -->
+    <form
+      id="add-ambiente-form"
+      class="booking-form"
+      action="/novo-ambiente"
+      method="POST"
+      enctype="multipart/form-data"
+    >
+      <div class="ca-body">
+
+        <!-- ========== Informações básicas ========== -->
+        <div class="ca-section">
+          <h3 class="section-title">Informações básicas</h3>
+
+          <!-- Imagem -->
+<div class="form-group">
+  <label for="ambiente-image">Imagem do Ambiente</label>
+
+  <div class="ca-upload">
+    <input
+      type="file"
+      id="ambiente-image"
+      name="image"
+      accept="image/*"
+      aria-label="Adicionar imagem do ambiente"
+    >
+
+    <!-- Estado inicial -->
+    <div class="ca-upload__idle">
+      <span class="ca-upload__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <path d="m17 8-5-5-5 5"/>
+          <path d="M12 3v12"/>
+        </svg>
+      </span>
+      <strong>Adicionar imagem do ambiente</strong>
+      <small>Clique para selecionar ou arraste uma imagem até aqui</small>
+    </div>
+
+    <!-- Estado com arquivo selecionado -->
+    <div class="ca-upload__selected">
+      <img class="ca-upload__preview" alt="Pré-visualização da imagem selecionada" hidden>
+      <div class="ca-upload__info">
+        <span class="ca-upload__filename"></span>
+        <small>Clique para trocar a imagem</small>
+      </div>
+    </div>
+  </div>
 </div>
 
 
+          <!-- Nome -->
+          <div class="form-group">
+            <label for="ambiente-name">Nome do Ambiente</label>
+            <div class="ca-input">
+              <svg class="ca-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7V5h16v2M12 5v14M9 19h6"/>
+              </svg>
+              <input
+                type="text"
+                id="ambiente-name"
+                name="name"
+                placeholder="Ex: Sala de Reuniões A"
+                required
+              >
+            </div>
+          </div>
+
+          <!-- Tipo / Status -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ambiente-type">Tipo</label>
+              <div class="ca-input">
+                <svg class="ca-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/>
+                  <circle cx="7.5" cy="7.5" r="1.2"/>
+                </svg>
+                <select id="ambiente-type" name="type" required>
+                  <option value="">Selecione...</option>
+                  <option value="sala">Sala</option>
+                  <option value="laboratorio">Laboratório</option>
+                  <option value="auditorio">Auditório</option>
+                  <option value="estudio">Estúdio</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ambiente-status">Status</label>
+              <div class="ca-input">
+                <svg class="ca-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M8.5 12.3l2.5 2.5 4.5-5"/>
+                </svg>
+                <select id="ambiente-status" name="status" required>
+                  <option value="Disponivel">Disponível</option>
+                  <option value="ocupado">Ocupado</option>
+                  <option value="manutencao">Manutenção</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== Dimensões e localização ========== -->
+        <div class="ca-section">
+          <h3 class="section-title">Dimensões e localização</h3>
+
+          <!-- Capacidade / Área -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ambiente-capacidade">Capacidade</label>
+              <div class="ca-input">
+                <svg class="ca-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="8" r="3.2"/>
+                  <path d="M3 20a6 6 0 0 1 12 0M16 4.8a3.2 3.2 0 0 1 0 6.4M18 14.5a6 6 0 0 1 3 5.5"/>
+                </svg>
+                <input
+                  type="number"
+                  id="ambiente-capacidade"
+                  name="capacidade"
+                  placeholder="Ex: 20"
+                  min="1"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ambiente-area">Área</label>
+              <div class="ca-input">
+                <svg class="ca-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="2.5"/>
+                  <path d="M9 4v3M13 4v2M17 4v3M4 9h3M4 13h2M4 17h3"/>
+                </svg>
+                <input
+                  type="text"
+                  id="ambiente-area"
+                  name="area"
+                  placeholder="Ex: 35m²"
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Localização -->
+          <div class="form-group">
+            <label for="ambiente-localizacao">Localização</label>
+            <div class="ca-input">
+              <svg class="ca-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/>
+                <circle cx="12" cy="9.5" r="2.5"/>
+              </svg>
+              <input
+                type="text"
+                id="ambiente-localizacao"
+                name="localizacao"
+                placeholder="Ex: 2º andar"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== Recursos e descrição ========== -->
+        <div class="ca-section">
+          <h3 class="section-title">Recursos e descrição</h3>
+
+          <div class="form-group">
+            <label>
+              Recursos do Ambiente
+            </label>
+
+            <div id="especificacoes-container" class="recursos-container">
+              <!-- Estrutura da linha mantida idêntica à original (o JS cria novas) -->
+              <div class="recurso-item">
+                <input type="text" name="recursos[]" placeholder="Ex: Projetor, Ar-condicionado, Wi-Fi...">
+              </div>
+            </div>
+
+            <button type="button" class="btn-add-recurso" onclick="addrecursos()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Adicionar Recurso
+            </button>
+          </div>
+
+          <!-- Descrição -->
+          <div class="form-group">
+            <label for="ambiente-descricao">Descrição</label>
+            <div class="ca-input ca-input--textarea">
+              <svg class="ca-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 3v5h5M9 13h6M9 17h4"/>
+              </svg>
+              <textarea
+                id="ambiente-descricao"
+                name="descricao"
+                rows="4"
+                placeholder="Descrição do ambiente"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= AÇÕES ================= -->
+      <div class="form-actions">
+
+        <button type="submit" class="btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M8.5 12.3l2.5 2.5 4.5-5"/>
+          </svg>
+          Salvar Ambiente
+        </button>
+                <button type="button" class="btn-secondary" onclick="fecharModalAmbiente()">Cancelar</button>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var input = document.getElementById('ambiente-image');
+    if (!input) return;
+
+    var zone = input.closest('.ca-upload');
+    var nameEl = zone.querySelector('.ca-upload__filename');
+    var preview = zone.querySelector('.ca-upload__preview');
+    var objectUrl = null;
+
+    function clearSelection() {
+      zone.classList.remove('has-file');
+      nameEl.textContent = '';
+      preview.hidden = true;
+      preview.removeAttribute('src');
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+        objectUrl = null;
+      }
+    }
+
+    input.addEventListener('change', function () {
+      clearSelection();
+      var file = input.files && input.files[0];
+      if (!file) return;
+
+      nameEl.textContent = file.name;
+      if (file.type && file.type.indexOf('image/') === 0) {
+        objectUrl = URL.createObjectURL(file);
+        preview.src = objectUrl;
+        preview.hidden = false;
+      }
+      zone.classList.add('has-file');
+    });
+
+    ['dragenter', 'dragover'].forEach(function (evt) {
+      input.addEventListener(evt, function () { zone.classList.add('is-dragover'); });
+    });
+    ['dragleave', 'drop'].forEach(function (evt) {
+      input.addEventListener(evt, function () { zone.classList.remove('is-dragover'); });
+    });
+
+    if (input.form) {
+      input.form.addEventListener('reset', function () { setTimeout(clearSelection, 0); });
+    }
+  })();
+</script>
 <script src="/static/Javascript/cadastrar_ambiente.js"></script>

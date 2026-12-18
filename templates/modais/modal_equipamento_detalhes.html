@@ -1,39 +1,91 @@
 <link rel="stylesheet" href="/static/Css/modal_equipamento_detalhes.css">
 
-<div id="modal-detalhes-equipamento" class="modal">
+<div id="modal-detalhes-equipamento" class="modal" role="dialog" aria-modal="true" aria-labelledby="md-equip-nome">
   <div class="modal-content">
 
-    <span class="close" onclick="fecharModalDetalhesEquipamento()">×</span>
-
-    <img id="md-equip-imagem" class="modal-imagem">
-
-    <h2 id="md-equip-nome"></h2>
-
-    <div class="modal-info">
-      <p><strong>Categoria:</strong> <span id="md-equip-categoria"></span></p>
-      <p><strong>Status:</strong> <span id="md-equip-status"></span></p>
-      <p><strong>Marca:</strong> <span id="md-equip-marca"></span></p>
-      <p><strong>Modelo:</strong> <span id="md-equip-modelo"></span></p>
-      <p><strong>Condição:</strong> <span id="md-equip-condicao"></span></p>
-
-      <!-- NOVO -->
-      <p>
-        <strong>Quantidade disponível:</strong>
-        <span id="md-equip-quantidade"></span>
-      </p>
+    <!-- Capa: imagem + status + fechar -->
+    <div class="modal-header-wrap">
+      <span class="close" onclick="fecharModalDetalhesEquipamento()" role="button" aria-label="Fechar" tabindex="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </span>
+      <img id="md-equip-imagem" class="modal-imagem" alt="Foto do equipamento">
+      <span id="md-equip-status" class="status"></span>
     </div>
 
-    <div class="modal-descricao">
-      <h4>Descrição</h4>
-      <p id="md-equip-descricao"></p>
-    </div>
+    <div class="modal-body">
 
-    <div class="modal-recursos">
-      <h4>Especificações</h4>
-      <ul id="md-equip-recursos"></ul>
-    </div>
+      <h2 id="md-equip-nome"></h2>
 
+      <div class="modal-descricao">
+        <h4>Sobre o equipamento</h4>
+        <p id="md-equip-descricao"></p>
+      </div>
+
+      <div class="modal-info">
+        <div class="info-card">
+          <span class="info-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.5"/></svg>
+          </span>
+          <span class="info-text"><strong>Categoria</strong><span id="md-equip-categoria"></span></span>
+        </div>
+
+        <div class="info-card">
+          <span class="info-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></svg>
+          </span>
+          <span class="info-text"><strong>Marca</strong><span id="md-equip-marca"></span></span>
+        </div>
+
+        <div class="info-card">
+          <span class="info-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+          </span>
+          <span class="info-text"><strong>Modelo</strong><span id="md-equip-modelo"></span></span>
+        </div>
+
+        <div class="info-card">
+          <span class="info-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="info-text"><strong>Condição</strong><span id="md-equip-condicao"></span></span>
+        </div>
+
+        <div class="info-card info-card--wide">
+          <span class="info-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>
+          </span>
+          <span class="info-text"><strong>Quantidade disponível</strong><span id="md-equip-quantidade"></span></span>
+        </div>
+      </div>
+
+      <div class="modal-recursos">
+        <h4>Especificações</h4>
+        <ul id="md-equip-recursos"></ul>
+      </div>
+
+    </div>
   </div>
 </div>
 
 <script src="/static/Javascript/detalhes_equipamentos.js"></script>
+<script>
+  // Ajuste apenas de interface: anima o fechamento e, em seguida,
+  // chama o fecharModalDetalhesEquipamento() original (sem alterar sua lógica).
+  (function () {
+    var modal = document.getElementById('modal-detalhes-equipamento');
+    var fecharOriginal = window.fecharModalDetalhesEquipamento;
+    if (typeof fecharOriginal === 'function' && modal) {
+      window.fecharModalDetalhesEquipamento = function () {
+        var self = this, args = arguments;
+        if (!modal.classList.contains('active') || modal.classList.contains('closing')) {
+          return fecharOriginal.apply(self, args);
+        }
+        modal.classList.add('closing');
+        setTimeout(function () {
+          modal.classList.remove('closing');
+          fecharOriginal.apply(self, args);
+        }, 200);
+      };
+    }
+  })();
+</script>

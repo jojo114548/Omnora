@@ -1,395 +1,974 @@
 /* ======================================================
+   MODAL DE ATUALIZAR AMBIENTE — OMNORA (redesign)
+   Todos os seletores começam com #modal-editar (ou o ID do
+   formulário), então nada vaza para outros modais.
+   (No CSS original, .recurso-item, .btn-add-recurso e
+   .campo-destaque eram globais; aqui tudo é escopado.)
+   Estilos das linhas de recursos criadas pelo JS são
+   aplicados por CLASSE, sem depender de wrappers.
+====================================================== */
+
+/* ------------------------------------------------------
+   TOKENS (escopados no modal)
+------------------------------------------------------ */
+#modal-editar {
+  --ag-navy: #14265B;
+  --ag-blue: #2563EB;
+  --ag-blue-strong: #1D4ED8;
+  --ag-cyan: #38BDF8;
+  --ag-white: #FFFFFF;
+  --ag-surface: #F4F7FF;
+  --ag-border: #D6E2FA;
+  --ag-border-hover: #93B4F5;
+  --ag-text-soft: #5B6B8C;
+  --ag-placeholder: #8A98B8;
+  --ag-danger: #E5484D;
+  --ag-radius: 12px;
+  --ag-ease: 0.2s ease;
+}
+
+/* ======================================================
    OVERLAY
+   O JS alterna a classe .active.
 ====================================================== */
 #modal-editar.modal {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
   display: none;
   justify-content: center;
   align-items: center;
   z-index: 1500;
   padding: 20px;
-  animation: fadeIn 0.2s ease-out;
+  background: rgba(20, 38, 91, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 #modal-editar.modal.active {
   display: flex;
+  animation: eaFadeIn 0.2s ease-out;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+@keyframes eaFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+@keyframes eaSlideUp {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* ======================================================
    CONTEÚDO DO MODAL
+   Coluna flex: cabeçalho e ações fixos, corpo rola.
 ====================================================== */
 #modal-editar .modal-content {
-  background: linear-gradient(to bottom, #ffffff, #fafbfc);
-  width: 100%;
- max-width: 620px;
-  max-height: 90vh;
-  overflow-y: auto;
-  border-radius: 16px;
-  padding: 0;
   position: relative;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.15), 
-              0 12px 24px rgba(0, 0, 0, 0.1);
-  animation: slideUp 0.3s ease-out;
-  align-items: center;
-}
-
-#modal-editar .modal-content::-webkit-scrollbar {
- display:none;
-}
-
-#modal-editar .modal-content::-webkit-scrollbar-track {
- display: none;
-  border-radius: 4px;
-}
-
-#modal-editar .modal-content::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #667eea, #764ba2);
-  border-radius: 4px;
-}
-
-#modal-editar .modal-content::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #5568d3, #654a8f);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ag-navy);
+  background: var(--ag-white);
+  border: 1px solid var(--ag-border);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(20, 38, 91, 0.18),
+              0 8px 20px rgba(37, 99, 235, 0.08);
+  animation: eaSlideUp 0.28s ease-out;
 }
 
 /* ======================================================
-   BOTÃO FECHAR
+   BOTÃO FECHAR (.close)
 ====================================================== */
-#modal-editar .close {
+#modal-editar .modal-content .close {
   position: absolute;
-  top: 24px;
-  right: 28px;
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
-  font-size: 1.3rem;
-  font-weight: bold;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ag-text-soft);
+  font-size: 1rem;
+  line-height: 1;
   cursor: pointer;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-  border: none;
+  backdrop-filter: none;
+  transition: background var(--ag-ease), color var(--ag-ease), border-color var(--ag-ease);
 }
 
-#modal-editar .close:hover {
-  background: rgba(255, 255, 255, 0.3);
+#modal-editar .modal-content .close svg {
+  width: 18px;
+  height: 18px;
+}
+
+#modal-editar .modal-content .close:hover {
+  background: var(--ag-surface);
+  border-color: var(--ag-border);
+  color: var(--ag-navy);
+}
+
+#modal-editar .modal-content .close:focus-visible {
+  outline: none;
+  border-color: var(--ag-blue-strong);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
 /* ======================================================
-   HEADER
+   CABEÇALHO
 ====================================================== */
-#modal-editar h2 {
-  margin: 0;
-  padding: 28px 32px;
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #ffffff ;
-  background: #128489;
+#modal-editar .ea-header {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+  padding: 26px 68px 22px 28px; /* espaço à direita para o botão fechar */
+  background: linear-gradient(180deg, var(--ag-surface) 0%, var(--ag-white) 100%);
+  border-bottom: 1px solid var(--ag-border);
   overflow: hidden;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-#modal-editar h2::before {
+/* Faixa decorativa em gradiente (topo) */
+#modal-editar .ea-header::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
-  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  opacity: 0.3;
-  z-index: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--ag-blue-strong), var(--ag-blue) 55%, var(--ag-cyan));
+  pointer-events: none;
+}
+
+/* Brilho suave no canto, inspirado no login */
+#modal-editar .ea-header::after {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -50px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 70%);
+  pointer-events: none;
+}
+
+#modal-editar .ea-icone {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--ag-blue-strong), var(--ag-blue) 60%, var(--ag-cyan));
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+}
+
+#modal-editar .ea-icone svg {
+  width: 24px;
+  height: 24px;
+}
+
+#modal-editar .ea-titulos {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+#modal-editar .ea-header h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-align: left;
+  color: var(--ag-navy);
+  background: none;
+  text-shadow: none;
+  overflow: visible;
+}
+
+#modal-editar .ea-subtitulo {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ag-text-soft);
 }
 
 /* ======================================================
-   FORMULÁRIO
+   FORMULÁRIO / CORPO (rolagem interna)
 ====================================================== */
 #form-editar-ambiente {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 32px;
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+  margin: 0;
+  padding: 0;
 }
 
-#form-editar-ambiente > div {
+#form-editar-ambiente .ea-body {
+  flex: 1;
+  min-height: 0;
+  padding: 24px 28px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ag-border) transparent;
+}
+
+#form-editar-ambiente .ea-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+#form-editar-ambiente .ea-body::-webkit-scrollbar-thumb {
+  background: var(--ag-border);
+  border-radius: 3px;
+}
+
+/* ======================================================
+   SEÇÕES
+====================================================== */
+#form-editar-ambiente .ea-section {
+  margin-bottom: 28px;
+}
+
+#form-editar-ambiente .ea-section:last-child {
+  margin-bottom: 0;
+}
+
+#form-editar-ambiente .section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ag-navy);
+  border-bottom: 1px solid var(--ag-border);
+}
+
+#form-editar-ambiente .section-title::before {
+  content: '';
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--ag-blue), var(--ag-cyan));
+}
+
+/* ======================================================
+   CAMPOS E LINHAS
+====================================================== */
+#form-editar-ambiente .ea-campo {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
+  margin-bottom: 18px;
+}
+
+#form-editar-ambiente .ea-campo:last-child {
+  margin-bottom: 0;
+}
+
+#form-editar-ambiente .ea-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+#form-editar-ambiente .ea-row:last-child {
+  margin-bottom: 0;
+}
+
+#form-editar-ambiente .ea-row .ea-campo {
+  margin-bottom: 0;
 }
 
 #form-editar-ambiente label {
-  font-size: 0.9rem;
+  display: block;
+  margin: 0;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: #0F1B2E;
   letter-spacing: 0.01em;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  color: var(--ag-navy);
 }
 
-#form-editar-ambiente input,
+/* ------------------------------------------------------
+   Wrapper com ícone
+------------------------------------------------------ */
+#form-editar-ambiente .ea-input {
+  position: relative;
+  display: flex;
+}
+
+#form-editar-ambiente .ea-icone-campo {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--ag-placeholder);
+  pointer-events: none;
+  transition: color var(--ag-ease);
+}
+
+#form-editar-ambiente .ea-input--textarea .ea-icone-campo {
+  top: 15px;
+  transform: none;
+}
+
+#form-editar-ambiente .ea-input:hover .ea-icone-campo,
+#form-editar-ambiente .ea-input:focus-within .ea-icone-campo {
+  color: var(--ag-blue-strong);
+}
+
+/* ======================================================
+   INPUTS, SELECTS, TEXTAREA
+====================================================== */
+#form-editar-ambiente input[type="text"],
+#form-editar-ambiente input[type="number"],
+#form-editar-ambiente input[type="file"],
 #form-editar-ambiente select,
 #form-editar-ambiente textarea {
   width: 100%;
-  padding: 12px 16px;
-  font-size: 0.95rem;
-  border-radius: 10px;
-  border: 2px solid #e2e8f0;
-  outline: none;
-  transition: all 0.3s ease;
-  background: #fafbfc;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 14px 12px 44px;
   font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--ag-navy);
+  background-color: var(--ag-white);
+  border: 1.5px solid var(--ag-border);
+  border-radius: var(--ag-radius);
+  outline: none;
+  color-scheme: light;
+  transform: none;
+  transition: border-color var(--ag-ease), box-shadow var(--ag-ease), background-color var(--ag-ease);
 }
 
-#form-editar-ambiente input:hover,
-#form-editar-ambiente select:hover,
-#form-editar-ambiente textarea:hover {
-  border-color: #cbd5e1;
-  background: #ffffff;
-}
-
-#form-editar-ambiente input:focus,
-#form-editar-ambiente select:focus,
-#form-editar-ambiente textarea:focus {
-  border-color: #667eea;
-  background: #ffffff;
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-  transform: translateY(-1px);
+#form-editar-ambiente input::placeholder,
+#form-editar-ambiente textarea::placeholder {
+  color: var(--ag-placeholder);
 }
 
 #form-editar-ambiente textarea {
+  min-height: 104px;
   resize: vertical;
-  min-height: 100px;
 }
 
-/* ======================================================
-   PREVIEW DA IMAGEM
-====================================================== */
-#modal-editar .preview {
-  margin-top: 12px;
-  width: 100%;
+/* Hover */
+#form-editar-ambiente input:hover:not(:disabled),
+#form-editar-ambiente select:hover:not(:disabled),
+#form-editar-ambiente textarea:hover:not(:disabled) {
+  border-color: var(--ag-border-hover);
+  background-color: var(--ag-white);
+}
+
+/* Focus */
+#form-editar-ambiente input:focus,
+#form-editar-ambiente select:focus,
+#form-editar-ambiente textarea:focus {
+  border-color: var(--ag-blue-strong);
+  background-color: var(--ag-white);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+  transform: none;
+}
+
+/* Invalid (somente após interação do usuário) */
+#form-editar-ambiente input:user-invalid,
+#form-editar-ambiente select:user-invalid,
+#form-editar-ambiente textarea:user-invalid {
+  border-color: var(--ag-danger);
+  background-color: #FFFBFB;
+}
+
+#form-editar-ambiente input:user-invalid:focus,
+#form-editar-ambiente select:user-invalid:focus,
+#form-editar-ambiente textarea:user-invalid:focus {
+  border-color: var(--ag-danger);
+  box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.12);
+}
+
+/* Disabled */
+#form-editar-ambiente input:disabled,
+#form-editar-ambiente select:disabled,
+#form-editar-ambiente textarea:disabled {
+  background-color: var(--ag-surface);
+  border-color: var(--ag-border);
+  color: var(--ag-placeholder);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+#form-editar-ambiente .ea-input:has(:disabled) .ea-icone-campo {
+  color: var(--ag-border-hover);
+}
+
+/* ------------------------------------------------------
+   Select (seta azul personalizada)
+------------------------------------------------------ */
+#form-editar-ambiente select {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* ------------------------------------------------------
+   Upload de imagem
+------------------------------------------------------ */
+#form-editar-ambiente input[type="file"] {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-right: 10px;
+  font-size: 0.875rem;
+  color: var(--ag-text-soft);
+  cursor: pointer;
+}
+
+#form-editar-ambiente input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ag-blue-strong);
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background var(--ag-ease), border-color var(--ag-ease);
+}
+
+#form-editar-ambiente input[type="file"]::file-selector-button:hover {
+  background: #EAF1FF;
+  border-color: var(--ag-border-hover);
+}
+
+/* Pré-visualização (a exibição é controlada pelo JS via style inline) */
+#form-editar-ambiente .preview {
+  align-self: flex-start;
+  height: auto;
   max-height: 200px;
   object-fit: cover;
-  border-radius: 12px;
-  border: 2px solid #e2e8f0;
-  display: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s ease;
-}
-
-#modal-editar .preview:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  transform: scale(1.01);
-}
-
-#modal-editar .preview.active {
-  display: block;
-  animation: fadeInImage 0.3s ease;
-}
-
-@keyframes fadeInImage {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  border-radius: 14px;
+  border: 2px solid var(--ag-border);
+  background: var(--ag-surface);
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.12);
 }
 
 /* ======================================================
-   RECURSOS
+   RECURSOS (linhas criadas pelo JS)
 ====================================================== */
-#recursos-container {
+#form-editar-ambiente #edit-ambiente-recursos-container {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.recurso-item {
-  display: flex;
   gap: 10px;
+  margin: 0;
+}
+
+#form-editar-ambiente #edit-ambiente-recursos-container:empty {
+  display: none;
+}
+
+#form-editar-ambiente .recurso-item {
+  display: flex;
   align-items: center;
-  padding: 12px;
-  background: #f8fafc;
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  transition: all 0.3s ease;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.recurso-item:hover {
-  background: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+#form-editar-ambiente .recurso-item:hover {
+  background: none;
+  box-shadow: none;
 }
 
-#recursos-container input {
+/* Sem ícone nestas linhas: padding à esquerda normal */
+#form-editar-ambiente .recurso-item input {
+  flex: 1 1 auto;
   width: 100%;
-  padding: 10px 14px;
-  background: white;
+  padding: 12px 14px;
+  background-color: var(--ag-white);
+}
+
+/* Botão de remover (qualquer botão dentro da linha) */
+#form-editar-ambiente .recurso-item button {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  color: var(--ag-danger);
+  background: #FFF5F5;
+  border: 1.5px solid #F8CACC;
+  border-radius: var(--ag-radius);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--ag-ease), color var(--ag-ease), border-color var(--ag-ease);
+}
+
+#form-editar-ambiente .recurso-item button:hover {
+  color: #fff;
+  background: var(--ag-danger);
+  border-color: var(--ag-danger);
+}
+
+#form-editar-ambiente .recurso-item button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.18);
 }
 
 /* Botão adicionar recurso */
-.btn-add-recurso {
-  align-self: flex-start;
-  margin-top: 8px;
-  padding: 12px 20px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  border-radius: 10px;
-  border: 2px dashed #0F1B2E;
-  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
-  color: #0F1B2E;
-  cursor: pointer;
-  display: flex;
+#form-editar-ambiente .btn-add-recurso {
+  display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: 8px;
-  transition: all 0.3s ease;
+  margin-top: 0;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ag-blue-strong);
+  background: var(--ag-surface);
+  border: 1.5px dashed var(--ag-border-hover);
+  border-radius: var(--ag-radius);
+  cursor: pointer;
+  transform: none;
+  transition: background var(--ag-ease), border-color var(--ag-ease);
 }
 
-.btn-add-recurso:hover {
-  background: linear-gradient(135deg, #e0f2fe, #bae6fd);
-  border-color: #0F1B2E;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
+#form-editar-ambiente .btn-add-recurso svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+#form-editar-ambiente .btn-add-recurso:hover {
+  background: #EAF1FF;
+  border-color: var(--ag-blue-strong);
+  box-shadow: none;
+  transform: none;
+}
+
+#form-editar-ambiente .btn-add-recurso:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
 }
 
 /* ======================================================
-   BOTÃO SALVAR
+   AÇÕES
 ====================================================== */
+#form-editar-ambiente .ea-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 18px 28px;
+  background: var(--ag-surface);
+  border-top: 1px solid var(--ag-border);
+}
+
+#form-editar-ambiente .btn-cancelar,
 #form-editar-ambiente .btn-salvar {
-  margin-top: 16px;
-  padding: 12px 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
-  border-radius: 10px;
-  border: none;
-  background: #128489;
-  color: #ffffff;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  border-radius: var(--ag-radius);
   cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 0.02em;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-  position: relative;
-  overflow: hidden;
+  transition: background var(--ag-ease), border-color var(--ag-ease),
+              box-shadow var(--ag-ease), filter var(--ag-ease);
 }
 
+/* Cancelar — ação secundária */
+#form-editar-ambiente .btn-cancelar {
+  padding: 12px 22px;
+  color: var(--ag-navy);
+  background: var(--ag-white);
+  border: 1.5px solid var(--ag-border);
+}
+
+#form-editar-ambiente .btn-cancelar:hover {
+  background: #EAF1FF;
+  border-color: var(--ag-border-hover);
+}
+
+#form-editar-ambiente .btn-cancelar:focus-visible {
+  outline: none;
+  border-color: var(--ag-blue-strong);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+/* Salvar Alterações — ação principal */
+#form-editar-ambiente .btn-salvar {
+  margin-top: 0;
+  padding: 12px 26px;
+  color: #fff;
+  border: none;
+  background: linear-gradient(135deg, var(--ag-blue-strong) 0%, var(--ag-blue) 55%, var(--ag-cyan) 140%);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+  transform: none;
+}
+
+#form-editar-ambiente .btn-salvar svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Remove o efeito "ripple" antigo */
 #form-editar-ambiente .btn-salvar::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
-  transform: translate(-50%, -50%);
-  transition: width 0.6s, height 0.6s;
-}
-
-#form-editar-ambiente .btn-salvar:hover::before {
-  width: 300px;
-  height: 300px;
+  content: none;
 }
 
 #form-editar-ambiente .btn-salvar:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.36);
+  transform: none;
 }
 
 #form-editar-ambiente .btn-salvar:active {
-  transform: translateY(0);
+  filter: brightness(0.96);
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+}
+
+#form-editar-ambiente .btn-salvar:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28), 0 6px 16px rgba(37, 99, 235, 0.3);
+}
+
+#form-editar-ambiente .btn-salvar:disabled,
+#form-editar-ambiente .btn-cancelar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: none;
+  box-shadow: none;
 }
 
 /* ======================================================
-   ESTADOS DE VALIDAÇÃO
+   RESPONSIVO — TABLET / MOBILE (≤ 640px)
+   Modal ancorado na base, como bottom sheet.
 ====================================================== */
-#form-editar-ambiente input:invalid:not(:placeholder-shown),
-#form-editar-ambiente select:invalid,
-#form-editar-ambiente textarea:invalid:not(:placeholder-shown) {
- border: 1px solid #e2e8f0;
-}
+@media (max-width: 640px) {
+  #modal-editar.modal {
+    padding: 0;
+    align-items: flex-end;
+  }
 
-#form-editar-ambiente input:valid:not(:placeholder-shown),
-#form-editar-ambiente select:valid:not(:placeholder-shown),
-#form-editar-ambiente textarea:valid:not(:placeholder-shown) {
-  border: 1px solid #e2e8f0;
-}
-
-/* ======================================================
-   SEÇÃO DE CAMPO COM DESTAQUE
-====================================================== */
-.campo-destaque {
-  padding: 20px;
-  background: white;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  transition: all 0.3s ease;
-}
-
-.campo-destaque:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-/* ======================================================
-   RESPONSIVO
-====================================================== */
-@media (max-width: 768px) {
   #modal-editar .modal-content {
     max-width: 100%;
-    border-radius: 16px 16px 0 0;
-    max-height: 95vh;
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
   }
 
-  #modal-editar h2 {
-    padding: 20px 24px;
-    font-size: 1.35rem;
+  #modal-editar .modal-content .close {
+    top: 16px;
+    right: 14px;
   }
 
-  #form-editar-ambiente {
-    padding: 24px;
+  #modal-editar .ea-header {
+    padding: 22px 60px 18px 20px;
+    gap: 12px;
   }
 
-  #modal-editar .close {
-    top: 18px;
-    right: 20px;
+  #modal-editar .ea-icone {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
   }
 
+  #modal-editar .ea-header h2 {
+    font-size: 1.2rem;
+  }
+
+  #modal-editar .ea-subtitulo {
+    font-size: 0.8125rem;
+  }
+
+  #form-editar-ambiente .ea-body {
+    padding: 20px;
+  }
+
+  #form-editar-ambiente .ea-row {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  #form-editar-ambiente .preview {
+    max-height: 160px;
+  }
+
+  /* 16px evita o zoom automático do iOS ao focar nos campos */
+  #form-editar-ambiente input[type="text"],
+  #form-editar-ambiente input[type="number"],
+  #form-editar-ambiente select,
+  #form-editar-ambiente textarea {
+    font-size: 16px;
+  }
+
+  #form-editar-ambiente .btn-add-recurso {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  #form-editar-ambiente .ea-actions {
+    flex-direction: column-reverse; /* principal em cima */
+    align-items: stretch;
+    gap: 10px;
+    padding: 16px 20px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #form-editar-ambiente .btn-cancelar,
   #form-editar-ambiente .btn-salvar {
     width: 100%;
   }
+}
 
-  #modal-editar .preview {
-    max-height: 160px;
+/* ======================================================
+   TELAS MUITO BAIXAS (ex.: celular na horizontal)
+====================================================== */
+@media (max-height: 560px) {
+  #modal-editar .ea-header {
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+
+  #form-editar-ambiente .ea-body {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+}
+
+/* ======================================================
+   ACESSIBILIDADE — reduz movimento
+====================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #modal-editar.modal,
+  #modal-editar .modal-content {
+    animation: none !important;
+  }
+
+  #modal-editar * {
+    transition: none !important;
+  }
+}
+/* ======================================================
+   UPLOAD DE IMAGEM — MODAL ATUALIZAR AMBIENTE
+   Mesmo padrão visual do modal "Cadastrar Equipamento".
+
+   COMO APLICAR: cole este bloco no FINAL de
+   modal_editar_ambiente.css. Os estilos antigos de
+   input[type="file"] e ::file-selector-button podem ser
+   removidos; este bloco já os neutraliza dentro de .ea-upload.
+   Usa os tokens --ag-* já existentes no modal.
+====================================================== */
+
+#form-editar-ambiente .ea-upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 124px;
+  padding: 18px;
+  text-align: center;
+  background: var(--ag-surface);
+  border: 1.5px dashed var(--ag-border-hover);
+  border-radius: var(--ag-radius);
+  transition: border-color var(--ag-ease), background-color var(--ag-ease), box-shadow var(--ag-ease);
+}
+
+#form-editar-ambiente .ea-upload:hover {
+  border-color: var(--ag-blue);
+  background: #EAF1FF;
+}
+
+#form-editar-ambiente .ea-upload:focus-within {
+  border-color: var(--ag-blue);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+#form-editar-ambiente .ea-upload.is-dragover {
+  border-style: solid;
+  border-color: var(--ag-blue);
+  background: #DCEBFF;
+}
+
+/* O input real cobre toda a área (invisível): clique e arrastar-e-soltar nativos */
+#form-editar-ambiente .ea-campo .ea-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+#form-editar-ambiente .ea-campo .ea-upload input[type="file"]::file-selector-button {
+  display: none;
+}
+
+/* ---------- Estado inicial ---------- */
+#form-editar-ambiente .ea-upload__idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+#form-editar-ambiente .ea-upload__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  color: var(--ag-blue);
+  background: var(--ag-white);
+  border: 1px solid var(--ag-border);
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
+}
+
+#form-editar-ambiente .ea-upload__icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+#form-editar-ambiente .ea-upload__idle strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ag-navy);
+}
+
+#form-editar-ambiente .ea-upload__idle small {
+  font-size: 0.8rem;
+  color: var(--ag-text-soft);
+}
+
+/* ---------- Estado com novo arquivo selecionado ---------- */
+#form-editar-ambiente .ea-upload__selected {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  pointer-events: none;
+}
+
+#form-editar-ambiente .ea-upload__selected .ea-upload__icon {
+  margin-bottom: 0;
+}
+
+#form-editar-ambiente .ea-upload__icon--ok {
+  color: #fff;
+  background: linear-gradient(135deg, var(--ag-blue-strong), var(--ag-blue) 60%, var(--ag-cyan));
+  border-color: transparent;
+}
+
+#form-editar-ambiente .ea-upload.has-file {
+  border-style: solid;
+  border-color: var(--ag-blue);
+  background: var(--ag-white);
+}
+
+#form-editar-ambiente .ea-upload.has-file .ea-upload__idle {
+  display: none;
+}
+
+#form-editar-ambiente .ea-upload.has-file .ea-upload__selected {
+  display: flex;
+}
+
+#form-editar-ambiente .ea-upload__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+#form-editar-ambiente .ea-upload__filename {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ag-navy);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#form-editar-ambiente .ea-upload__info small {
+  font-size: 0.8rem;
+  color: var(--ag-blue-strong);
+}
+
+/* ---------- Pré-visualização da imagem atual (exibição controlada pelo JS) ---------- */
+#form-editar-ambiente .ea-campo .preview {
+  align-self: flex-start;
+  object-fit: cover;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 640px) {
+  #form-editar-ambiente .ea-upload {
+    min-height: 116px;
+    padding: 16px;
   }
 }

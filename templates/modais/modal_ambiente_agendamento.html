@@ -1,41 +1,129 @@
+<!--
+  ======================================================
+  MODAL DE NOVO AGENDAMENTO — OMNORA (redesign)
+  ------------------------------------------------------
+  Seletores preservados (usados pelo JS / back-end):
+  #modal-agendamento, .modal-agendamento, .modal-box,
+  #titulo-modal, #form-agendamento, #agendamento-ambiente-id,
+  #ambiente-data, #ambiente-hora_inicio, #ambiente-hora_fim,
+  #ambiente-finalidade, .btn-cancelar, .btn-confirmar,
+  .horarios, .acoes, fecharModalAgendamento()
+
+  Atributos name / required / type: inalterados.
+  Os ícones são SVG inline (sem dependências externas).
+  ======================================================
+-->
+
+<!-- Opcional: só inclua se a fonte Inter ainda não for carregada pelo sistema -->
+<!-- <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"> -->
+
 <link rel="stylesheet" href="/static/Css/modal_agendamento_ambiente.css">
 
 <div id="modal-agendamento" class="modal-agendamento">
-    <div class="modal-box">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+
+        <!-- ================= CABEÇALHO ================= -->
         <div class="ambienteAgend">
-          <h2 id="titulo-modal">Novo Agendamento</h2>
+            <span class="agendamento-icone" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4.5" width="18" height="16.5" rx="3"/>
+                    <path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>
+                    <path d="M8 14h2M14 14h2M8 17.5h2"/>
+                </svg>
+            </span>
+
+            <div class="agendamento-titulos">
+                <h2 id="titulo-modal">Novo Agendamento</h2>
+                <p class="agendamento-subtitulo">Preencha as informações para solicitar seu agendamento</p>
+            </div>
+
+            <button type="button" class="agendamento-fechar" aria-label="Fechar" onclick="fecharModalAgendamento()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
         </div>
-       
+
+        <!-- ================= FORMULÁRIO ================= -->
         <form id="form-agendamento">
-          <input type="hidden" id="ambiente_id" name="ambiente_id">
+            <input type="hidden" id="agendamento-ambiente-id" name="ambiente_id">
 
-            <label for="ambiente-data">Data</label>
-            <input type="date" id="ambiente-data" name="ambiente-data" required>
+            <div class="agendamento-campos">
 
-            <div class="horarios">
-                <div>
-                    <label for="ambiente-hora_inicio">Horário Início</label>
-                    <input type="time" id="ambiente-hora_inicio" name="ambiente-hora_inicio" required>
+                <!-- Data -->
+                <div class="campo">
+                    <label for="ambiente-data">Data</label>
+                    <div class="campo-input">
+                        <svg class="campo-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4.5" width="18" height="16.5" rx="3"/>
+                            <path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>
+                        </svg>
+                        <input type="date" id="ambiente-data" name="ambiente-data" required>
+                    </div>
                 </div>
-                <div>
-                    <label for="ambiente-hora_fim">Horário Fim</label>
-                    <input type="time" id="ambiente-hora_fim" name="ambiente-hora_fim" required>
+
+                <!-- Horários (início → fim) -->
+                <div class="horarios">
+                    <div class="campo">
+                        <label for="ambiente-hora_inicio">Horário Início</label>
+                        <div class="campo-input">
+                            <svg class="campo-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 7v5l3 2"/>
+                            </svg>
+                            <input type="time" id="ambiente-hora_inicio" name="ambiente-hora_inicio" required>
+                        </div>
+                    </div>
+
+                    <span class="horarios-conector" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M13 6l6 6-6 6"/>
+                        </svg>
+                    </span>
+
+                    <div class="campo">
+                        <label for="ambiente-hora_fim">Horário Fim</label>
+                        <div class="campo-input">
+                            <svg class="campo-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 7v5l3 2"/>
+                            </svg>
+                            <input type="time" id="ambiente-hora_fim" name="ambiente-hora_fim" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Finalidade -->
+                <div class="campo">
+                    <label for="ambiente-finalidade">Finalidade</label>
+                    <div class="campo-input campo-input--textarea">
+                        <svg class="campo-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+                            <path d="M14 3v5h5M9 13h6M9 17h4"/>
+                        </svg>
+                        <textarea
+                            id="ambiente-finalidade"
+                            name="ambiente-finalidade"
+                            placeholder="Descreva o objetivo do agendamento"
+                            required></textarea>
+                    </div>
                 </div>
             </div>
 
-            <label for="ambiente-finalidade">Finalidade</label>
-            <textarea
-                id="ambiente-finalidade"
-                name="ambiente-finalidade"
-                placeholder="Descreva o objetivo do agendamento"
-                required></textarea>
-
+            <!-- Ações -->
             <div class="acoes">
-                <button type="button" class="btn-cancelar" onclick="fecharModalAgendamento()">
-                    Cancelar
-                </button>
+               
                 <button type="submit" class="btn-confirmar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4.5" width="18" height="16.5" rx="3"/>
+                        <path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>
+                        <path d="M8.5 15l2.5 2.5 4.5-4.5"/>
+                    </svg>
                     Confirmar Agendamento
+                </button>
+                 <button type="button" class="btn-cancelar" onclick="fecharModalAgendamento()">
+                    Cancelar
                 </button>
             </div>
         </form>

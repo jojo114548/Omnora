@@ -1,20 +1,5 @@
-import psycopg2
 from psycopg2.extras import RealDictCursor
-import os
-
-def get_connection():
-  try:
-        db_url = os.getenv("DATABASE_URL")
-        if not db_url:
-            raise ValueError("DATABASE_URL não encontrada no .env")
-        
-        print(f"Tentando conectar ao banco...") # remova em produção
-        conn = psycopg2.connect(db_url)
-        print("Conexão bem-sucedida!") # remova em produção
-        return conn
-  except Exception as e:
-        print(f"Erro ao conectar ao banco: {e}")
-        raise
+from repository.database import get_connection
 
 
 class AmbientesRepository:
@@ -29,6 +14,7 @@ class AmbientesRepository:
                 SELECT 
                     a.id,
                     a.name,
+                    a.type,
                     a.capacidade,
                     a.status,
                     a.descricao,
@@ -36,10 +22,10 @@ class AmbientesRepository:
                     a.area,
                     a.image,
                     STRING_AGG(r.recursos, ' | ') AS recursos
-                FROM nexus.ambientes a
-                LEFT JOIN nexus.recursos_ambientes r 
+                FROM omnora.ambientes a
+                LEFT JOIN omnora.recursos_ambientes r 
                     ON r.recursos_id = a.id
-                GROUP BY a.id, a.name, a.capacidade, a.status, a.descricao, a.localizacao, a.area, a.image
+                GROUP BY a.id, a.name, a.type, a.capacidade, a.status, a.descricao, a.localizacao, a.area, a.image
                 ORDER BY a.name
             """)
             return cursor.fetchall()
@@ -54,7 +40,7 @@ class AmbientesRepository:
         try:
             
             cursor.execute("""
-                INSERT INTO nexus.ambientes 
+                INSERT INTO omnora.ambientes 
                 (name, type, capacidade, status, descricao, localizacao, area, image)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING id
@@ -86,7 +72,7 @@ class AmbientesRepository:
         try:
             for recurso in recursos:
                 cursor.execute("""
-                    INSERT INTO nexus.recursos_ambientes (recursos_id, recursos)
+                    INSERT INTO omnora.recursos_ambientes (recursos_id, recursos)
                     VALUES (%s, %s)
                 """, (ambiente_id, recurso))
             conn.commit()
@@ -104,13 +90,13 @@ class AmbientesRepository:
         try:
             # 1️⃣ remove dependências
             cursor.execute("""
-                DELETE FROM nexus.recursos_ambientes
+                DELETE FROM omnora.recursos_ambientes
                 WHERE recursos_id = %s
             """, (ambiente_id,))
 
             # 2️⃣ remove o ambiente
             cursor.execute("""
-                DELETE FROM nexus.ambientes
+                DELETE FROM omnora.ambientes
                 WHERE id = %s
             """, (ambiente_id,))
 
@@ -134,7 +120,7 @@ class AmbientesRepository:
         try:
             # 1️⃣ Atualiza os dados do ambiente
             cursor.execute("""
-                UPDATE nexus.ambientes
+                UPDATE omnora.ambientes
                 SET name = %s,
                     type = %s,
                     capacidade = %s,
@@ -175,14 +161,14 @@ class AmbientesRepository:
         try:
             # 1️⃣ Remove recursos antigos
             cursor.execute("""
-                DELETE FROM nexus.recursos_ambientes
+                DELETE FROM omnora.recursos_ambientes
                 WHERE recursos_id = %s
             """, (ambiente_id,))
 
             # 2️⃣ Insere novos recursos
             for recurso in recursos:
                 cursor.execute("""
-                    INSERT INTO nexus.recursos_ambientes (recursos_id, recursos)
+                    INSERT INTO omnora.recursos_ambientes (recursos_id, recursos)
                     VALUES (%s, %s)
                 """, (ambiente_id, recurso))
 
@@ -206,12 +192,29 @@ class AmbientesRepository:
                     name,
                     descricao,
                     status
-                FROM nexus.ambientes
+                FROM omnora.ambientes
                 WHERE name ILIKE %s
                    OR descricao ILIKE %s
                 ORDER BY name
             """, (f"%{termo}%", f"%{termo}%"))
             return cursor.fetchall()
+        finally:
+            cursor.close()
+            conn.close()
+
+
+    @staticmethod
+    def buscar_por_id(ambiente_id):
+        conn = get_connection()
+        cursor = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            cursor.execute("""
+                SELECT a.id, a.name, a.type, a.capacidade, a.status, a.descricao,
+                    a.localizacao, a.area, a.image
+                FROM omnora.ambientes a
+                WHERE a.id = %s
+            """, (ambiente_id,))
+            return cursor.fetchone()
         finally:
             cursor.close()
             conn.close()

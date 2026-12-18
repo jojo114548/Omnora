@@ -1,0 +1,876 @@
+/* ======================================================
+   MODAL DE EDITAR USUÁRIO (ADM) — OMNORA (redesign)
+   Todos os seletores começam com #edit-config-modal-ADM,
+   então nada vaza para outros modais ou formulários.
+   (No CSS original, "#edit-config-modal-ADM .modal" não
+   casava com nenhum elemento, pois o #id já é o .modal;
+   aqui o overlay é estilizado em "#edit-config-modal-ADM.modal".)
+====================================================== */
+
+/* ------------------------------------------------------
+   TOKENS (escopados no modal)
+------------------------------------------------------ */
+#edit-config-modal-ADM {
+  --ag-navy: #14265B;
+  --ag-blue: #2563EB;
+  --ag-blue-strong: #1D4ED8;
+  --ag-cyan: #38BDF8;
+  --ag-white: #FFFFFF;
+  --ag-surface: #F4F7FF;
+  --ag-border: #D6E2FA;
+  --ag-border-hover: #93B4F5;
+  --ag-text-soft: #5B6B8C;
+  --ag-placeholder: #8A98B8;
+  --ag-danger: #E5484D;
+  --ag-radius: 12px;
+  --ag-ease: 0.2s ease;
+}
+
+/* ======================================================
+   OVERLAY
+   O JS controla a exibição pelo style inline. Qualquer
+   display:flex/block inline (ou .active) abre o modal,
+   sempre centralizado.
+====================================================== */
+#edit-config-modal-ADM.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+  background: rgba(20, 38, 91, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+#edit-config-modal-ADM.modal[style*="flex"],
+#edit-config-modal-ADM.modal[style*="block"],
+#edit-config-modal-ADM.modal.active {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  animation: euFadeIn 0.2s ease-out;
+}
+
+@keyframes euFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes euSlideUp {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ======================================================
+   CONTAINER
+   Coluna flex: cabeçalho e ações fixos, corpo rola.
+====================================================== */
+#edit-config-modal-ADM .modal-container-ADM {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 660px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ag-white);
+  border: 1px solid var(--ag-border);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(20, 38, 91, 0.18),
+              0 8px 20px rgba(37, 99, 235, 0.08);
+  animation: euSlideUp 0.28s ease-out;
+}
+
+/* ======================================================
+   BOTÃO FECHAR
+====================================================== */
+#edit-config-modal-ADM .modal-close-ADM {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ag-text-soft);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: none;
+  transition: background var(--ag-ease), color var(--ag-ease), border-color var(--ag-ease);
+}
+
+#edit-config-modal-ADM .modal-close-ADM svg {
+  width: 18px;
+  height: 18px;
+}
+
+#edit-config-modal-ADM .modal-close-ADM:hover {
+  background: var(--ag-surface);
+  border-color: var(--ag-border);
+  color: var(--ag-navy);
+}
+
+#edit-config-modal-ADM .modal-close-ADM:focus-visible {
+  outline: none;
+  border-color: var(--ag-blue-strong);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+/* ======================================================
+   CABEÇALHO (agora no fluxo normal, não mais absolute)
+====================================================== */
+#edit-config-modal-ADM .booking-header-ADM {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 26px 68px 22px 28px; /* espaço à direita para o botão fechar */
+  text-align: left;
+  background: linear-gradient(180deg, var(--ag-surface) 0%, var(--ag-white) 100%);
+  border-bottom: 1px solid var(--ag-border);
+  overflow: hidden;
+}
+
+/* Faixa decorativa em gradiente (topo) */
+#edit-config-modal-ADM .booking-header-ADM::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--ag-blue-strong), var(--ag-blue) 55%, var(--ag-cyan));
+  pointer-events: none;
+}
+
+/* Brilho suave no canto, inspirado no login */
+#edit-config-modal-ADM .booking-header-ADM::after {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -50px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 70%);
+  pointer-events: none;
+}
+
+#edit-config-modal-ADM .eu-icone {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--ag-blue-strong), var(--ag-blue) 60%, var(--ag-cyan));
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+}
+
+#edit-config-modal-ADM .eu-icone svg {
+  width: 24px;
+  height: 24px;
+}
+
+#edit-config-modal-ADM .eu-titulos {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+#edit-config-modal-ADM .booking-header-ADM h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ag-navy);
+  text-shadow: none;
+}
+
+#edit-config-modal-ADM .booking-header-ADM p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ag-text-soft);
+}
+
+/* ======================================================
+   FORMULÁRIO / CORPO (rolagem interna)
+====================================================== */
+#edit-config-modal-ADM .booking-form-usuario-ADM {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin: 0; /* o margin-top: 7rem antigo compensava o header absolute */
+  padding: 0;
+}
+
+#edit-config-modal-ADM .eu-body {
+  flex: 1;
+  min-height: 0;
+  padding: 24px 28px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ag-border) transparent;
+}
+
+#edit-config-modal-ADM .eu-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+#edit-config-modal-ADM .eu-body::-webkit-scrollbar-thumb {
+  background: var(--ag-border);
+  border-radius: 3px;
+}
+
+/* ======================================================
+   SEÇÕES
+====================================================== */
+#edit-config-modal-ADM .eu-section {
+  margin-bottom: 28px;
+}
+
+#edit-config-modal-ADM .eu-section:last-child {
+  margin-bottom: 0;
+}
+
+#edit-config-modal-ADM .section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ag-navy);
+  border-bottom: 1px solid var(--ag-border);
+}
+
+#edit-config-modal-ADM .section-title::before {
+  content: '';
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--ag-blue), var(--ag-cyan));
+}
+
+/* ======================================================
+   FOTO DE PERFIL (preview + upload)
+====================================================== */
+#edit-config-modal-ADM .eu-foto {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+#edit-config-modal-ADM .preview {
+  flex: 0 0 84px;
+  width: 84px;
+  height: 84px;
+  margin: 0;
+  object-fit: cover;
+  border-radius: 20px;
+  background: var(--ag-surface);
+  border: 2px solid var(--ag-border);
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.12);
+}
+
+/* Evita o ícone de imagem quebrada enquanto o JS não define a foto */
+#edit-config-modal-ADM .preview:not([src]),
+#edit-config-modal-ADM .preview[src=""] {
+  visibility: hidden;
+}
+
+#edit-config-modal-ADM .eu-foto-campo {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* ======================================================
+   GRUPOS E LINHAS
+====================================================== */
+#edit-config-modal-ADM .form-group {
+  display: flex;
+  flex-direction: column;
+  flex: initial;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 18px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#edit-config-modal-ADM .form-group:last-child {
+  margin-bottom: 0;
+}
+
+#edit-config-modal-ADM .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  flex: initial;
+  margin-bottom: 18px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+#edit-config-modal-ADM .form-row:last-child {
+  margin-bottom: 0;
+}
+
+#edit-config-modal-ADM .form-row .form-group {
+  margin-bottom: 0;
+}
+
+#edit-config-modal-ADM .form-group label {
+  display: block;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ag-navy);
+}
+
+#edit-config-modal-ADM .form-hint {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ag-text-soft);
+}
+
+/* ------------------------------------------------------
+   Wrapper com ícone
+------------------------------------------------------ */
+#edit-config-modal-ADM .eu-input {
+  position: relative;
+  display: flex;
+}
+
+#edit-config-modal-ADM .eu-icone-campo {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--ag-placeholder);
+  pointer-events: none;
+  transition: color var(--ag-ease);
+}
+
+#edit-config-modal-ADM .eu-input:hover .eu-icone-campo,
+#edit-config-modal-ADM .eu-input:focus-within .eu-icone-campo {
+  color: var(--ag-blue-strong);
+}
+
+/* ======================================================
+   INPUTS E SELECTS
+====================================================== */
+#edit-config-modal-ADM .form-group input,
+#edit-config-modal-ADM .form-group select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 14px 12px 44px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--ag-navy);
+  background-color: var(--ag-white);
+  border: 1.5px solid var(--ag-border);
+  border-radius: var(--ag-radius);
+  outline: none;
+  color-scheme: light;
+  transition: border-color var(--ag-ease), box-shadow var(--ag-ease), background-color var(--ag-ease);
+}
+
+#edit-config-modal-ADM .form-group input::placeholder {
+  color: var(--ag-placeholder);
+}
+
+/* Hover */
+#edit-config-modal-ADM .form-group input:hover:not(:disabled),
+#edit-config-modal-ADM .form-group select:hover:not(:disabled) {
+  border-color: var(--ag-border-hover);
+}
+
+/* Focus */
+#edit-config-modal-ADM .form-group input:focus,
+#edit-config-modal-ADM .form-group select:focus {
+  border-color: var(--ag-blue-strong);
+  background-color: var(--ag-white);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+/* Invalid (somente após interação do usuário) */
+#edit-config-modal-ADM .form-group input:user-invalid,
+#edit-config-modal-ADM .form-group select:user-invalid {
+  border-color: var(--ag-danger);
+  background-color: #FFFBFB;
+}
+
+#edit-config-modal-ADM .form-group input:user-invalid:focus,
+#edit-config-modal-ADM .form-group select:user-invalid:focus {
+  border-color: var(--ag-danger);
+  box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.12);
+}
+
+/* Disabled / readonly */
+#edit-config-modal-ADM .form-group input:disabled,
+#edit-config-modal-ADM .form-group select:disabled {
+  background-color: var(--ag-surface);
+  border-color: var(--ag-border);
+  color: var(--ag-placeholder);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+#edit-config-modal-ADM .eu-input:has(:disabled) .eu-icone-campo {
+  color: var(--ag-border-hover);
+}
+
+/* ------------------------------------------------------
+   Select (seta azul personalizada)
+------------------------------------------------------ */
+#edit-config-modal-ADM .form-group select {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* ------------------------------------------------------
+   Upload de foto
+------------------------------------------------------ */
+#edit-config-modal-ADM .form-group input[type="file"] {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-right: 10px;
+  font-size: 0.875rem;
+  color: var(--ag-text-soft);
+  cursor: pointer;
+}
+
+#edit-config-modal-ADM .form-group input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ag-blue-strong);
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background var(--ag-ease), border-color var(--ag-ease);
+}
+
+#edit-config-modal-ADM .form-group input[type="file"]::file-selector-button:hover {
+  background: #EAF1FF;
+  border-color: var(--ag-border-hover);
+}
+
+/* ======================================================
+   AÇÕES
+====================================================== */
+#edit-config-modal-ADM .form-actions-ADM {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 18px 28px;
+  background: var(--ag-surface);
+  border-top: 1px solid var(--ag-border);
+}
+
+#edit-config-modal-ADM .btn-secondary,
+#edit-config-modal-ADM .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  border-radius: var(--ag-radius);
+  cursor: pointer;
+  transition: background var(--ag-ease), border-color var(--ag-ease),
+              box-shadow var(--ag-ease), filter var(--ag-ease);
+}
+
+/* Cancelar — ação secundária */
+#edit-config-modal-ADM .btn-secondary {
+  padding: 12px 22px;
+  color: var(--ag-navy);
+  background: var(--ag-white);
+  border: 1.5px solid var(--ag-border);
+}
+
+#edit-config-modal-ADM .btn-secondary:hover {
+  background: #EAF1FF;
+  border-color: var(--ag-border-hover);
+}
+
+#edit-config-modal-ADM .btn-secondary:focus-visible {
+  outline: none;
+  border-color: var(--ag-blue-strong);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+/* Salvar — ação principal */
+#edit-config-modal-ADM .btn-primary {
+  padding: 12px 28px;
+  color: #fff;
+  border: none;
+  background: linear-gradient(135deg, var(--ag-blue-strong) 0%, var(--ag-blue) 55%, var(--ag-cyan) 140%);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+}
+
+#edit-config-modal-ADM .btn-primary svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+#edit-config-modal-ADM .btn-primary:hover {
+  background: linear-gradient(135deg, var(--ag-blue-strong) 0%, var(--ag-blue) 55%, var(--ag-cyan) 140%);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.36);
+}
+
+#edit-config-modal-ADM .btn-primary:active {
+  filter: brightness(0.96);
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+}
+
+#edit-config-modal-ADM .btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28), 0 6px 16px rgba(37, 99, 235, 0.3);
+}
+
+#edit-config-modal-ADM .btn-primary:disabled,
+#edit-config-modal-ADM .btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: none;
+  box-shadow: none;
+}
+
+/* ======================================================
+   RESPONSIVO — TABLET / MOBILE (≤ 640px)
+   Modal ancorado na base, como bottom sheet.
+====================================================== */
+@media (max-width: 640px) {
+  #edit-config-modal-ADM.modal {
+    padding: 0;
+  }
+
+  #edit-config-modal-ADM.modal[style*="flex"],
+  #edit-config-modal-ADM.modal[style*="block"],
+  #edit-config-modal-ADM.modal.active {
+    align-items: flex-end;
+  }
+
+  #edit-config-modal-ADM .modal-container-ADM {
+    max-width: 100%;
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  #edit-config-modal-ADM .modal-close-ADM {
+    top: 16px;
+    right: 14px;
+  }
+
+  #edit-config-modal-ADM .booking-header-ADM {
+    padding: 22px 60px 18px 20px;
+    gap: 12px;
+  }
+
+  #edit-config-modal-ADM .eu-icone {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  #edit-config-modal-ADM .booking-header-ADM h2 {
+    font-size: 1.2rem;
+  }
+
+  #edit-config-modal-ADM .booking-header-ADM p {
+    font-size: 0.8125rem;
+  }
+
+  #edit-config-modal-ADM .eu-body {
+    padding: 20px;
+  }
+
+  #edit-config-modal-ADM .form-row {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  #edit-config-modal-ADM .eu-foto {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  #edit-config-modal-ADM .preview {
+    align-self: center;
+  }
+
+  /* 16px evita o zoom automático do iOS ao focar nos campos */
+  #edit-config-modal-ADM .form-group input,
+  #edit-config-modal-ADM .form-group select {
+    font-size: 16px;
+  }
+
+  #edit-config-modal-ADM .form-actions-ADM {
+    flex-direction: column-reverse; /* principal em cima */
+    align-items: stretch;
+    gap: 10px;
+    padding: 16px 20px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #edit-config-modal-ADM .btn-secondary,
+  #edit-config-modal-ADM .btn-primary {
+    width: 100%;
+  }
+}
+
+/* ======================================================
+   TELAS MUITO BAIXAS (ex.: celular na horizontal)
+====================================================== */
+@media (max-height: 560px) {
+  #edit-config-modal-ADM .booking-header-ADM {
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+
+  #edit-config-modal-ADM .eu-body {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+}
+
+/* ======================================================
+   ACESSIBILIDADE — reduz movimento
+====================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #edit-config-modal-ADM.modal,
+  #edit-config-modal-ADM .modal-container-ADM {
+    animation: none !important;
+  }
+
+  #edit-config-modal-ADM * {
+    transition: none !important;
+  }
+}
+/* ======================================================
+   UPLOAD DE FOTO — MODAL EDITAR USUÁRIO (ADM)
+   Mesmo padrão visual do modal "Cadastrar Equipamento".
+
+   COMO APLICAR: cole este bloco no FINAL de
+   modal_usuario_edite_Admin.css. Os estilos antigos de
+   input[type="file"] e ::file-selector-button podem ser
+   removidos; este bloco já os neutraliza dentro de .eu-upload.
+   Usa os tokens --ag-* já existentes no modal.
+====================================================== */
+
+#edit-config-modal-ADM .eu-upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 112px;
+  padding: 16px;
+  text-align: center;
+  background: var(--ag-surface);
+  border: 1.5px dashed var(--ag-border-hover);
+  border-radius: var(--ag-radius);
+  transition: border-color var(--ag-ease), background-color var(--ag-ease), box-shadow var(--ag-ease);
+}
+
+#edit-config-modal-ADM .eu-upload:hover {
+  border-color: var(--ag-blue);
+  background: #EAF1FF;
+}
+
+#edit-config-modal-ADM .eu-upload:focus-within {
+  border-color: var(--ag-blue);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+#edit-config-modal-ADM .eu-upload.is-dragover {
+  border-style: solid;
+  border-color: var(--ag-blue);
+  background: #DCEBFF;
+}
+
+/* O input real cobre toda a área (invisível): clique e arrastar-e-soltar nativos */
+#edit-config-modal-ADM .form-group.eu-foto-campo .eu-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+#edit-config-modal-ADM .form-group.eu-foto-campo .eu-upload input[type="file"]::file-selector-button {
+  display: none;
+}
+
+/* ---------- Estado inicial ---------- */
+#edit-config-modal-ADM .eu-upload__idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+#edit-config-modal-ADM .eu-upload__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  color: var(--ag-blue);
+  background: var(--ag-white);
+  border: 1px solid var(--ag-border);
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
+}
+
+#edit-config-modal-ADM .eu-upload__icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+#edit-config-modal-ADM .eu-upload__idle strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ag-navy);
+}
+
+#edit-config-modal-ADM .eu-upload__idle small {
+  font-size: 0.8rem;
+  color: var(--ag-text-soft);
+}
+
+/* ---------- Estado com nova foto selecionada ---------- */
+#edit-config-modal-ADM .eu-upload__selected {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  pointer-events: none;
+}
+
+#edit-config-modal-ADM .eu-upload__selected .eu-upload__icon {
+  margin-bottom: 0;
+}
+
+#edit-config-modal-ADM .eu-upload__icon--ok {
+  color: #fff;
+  background: linear-gradient(135deg, var(--ag-blue-strong), var(--ag-blue) 60%, var(--ag-cyan));
+  border-color: transparent;
+}
+
+#edit-config-modal-ADM .eu-upload.has-file {
+  border-style: solid;
+  border-color: var(--ag-blue);
+  background: var(--ag-white);
+}
+
+#edit-config-modal-ADM .eu-upload.has-file .eu-upload__idle {
+  display: none;
+}
+
+#edit-config-modal-ADM .eu-upload.has-file .eu-upload__selected {
+  display: flex;
+}
+
+#edit-config-modal-ADM .eu-upload__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+#edit-config-modal-ADM .eu-upload__filename {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ag-navy);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#edit-config-modal-ADM .eu-upload__info small {
+  font-size: 0.8rem;
+  color: var(--ag-blue-strong);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 640px) {
+  #edit-config-modal-ADM .eu-upload {
+    min-height: 116px;
+  }
+}

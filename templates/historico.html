@@ -1,56 +1,294 @@
+
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Sistema de Agendamentos</title>
 
     <link rel="stylesheet" href="/static/Css/geral.css">
     <link rel="stylesheet" href="/static/Css/base.css">
     <link rel="stylesheet" href="/static/Css/historico.css">
 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
 </head>
 
 <body>
-<div id="dashboard" class="dashboard">
+    <div class="menu-overlay" id="menuOverlay"></div>
 
-    <!-- Sidebar -->
-    {% include 'base.html' %}
+<div class="success-modal-overlay" id="successModalOverlay">
 
+    <div class="success-modal">
 
-
-    {% include 'config.html' %}
-
-    <main class="main-content">
-
-        <!-- Topbar -->
-        <div class="topbar">
-            <div>     <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
-           <img src="/static/imgs/icons8-cardápio.svg" alt="Menu" style="background-color: #14141C;width: 40px; height: 40px; border-radius: 50%; padding: 8px;">
-  </button></div>
-
-            <div class="topbar-actions">
-                <button class="icon-button" onclick="modalConfig(event)">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
-                        <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                </button>
-
-               
-            </div>
+        <div class="success-modal-icon">
+            <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+            >
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
         </div>
 
-        <!-- Conteúdo -->
-         <section class="section">
-                            <div class="section-header-historico">
-                                <h2>Histórico de Agendamentos</h2>
+        <h3 class="success-modal-title" id="successModalTitle">
+            Sucesso!
+        </h3>
+
+        <p class="success-modal-text" id="successModalText"></p>
+
+        <button class="success-modal-btn" id="successModalDismiss">
+            Ok
+        </button>
+
+    </div>
+
+</div>
+
+<div class="error-modal-overlay" id="errorModalOverlay">
+
+    <div class="error-modal">
+
+        <div class="error-modal-icon">
+            <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+            >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </div>
+
+        <h3 class="error-modal-title" id="errorModalTitle">
+            Erro!
+        </h3>
+
+        <p class="error-modal-text" id="errorModalText"></p>
+
+        <button class="error-modal-btn" id="errorModalDismiss">
+            Ok
+        </button>
+
+    </div>
+
+</div>
+
+<div class="alerta-agendamento-overlay" id="alertaAgendamentoOverlay">
+
+    <div class="alerta-agendamento-card">
+
+        <button
+            class="alerta-agendamento-fechar"
+            id="alertaAgendamentoFechar"
+            aria-label="Fechar"
+        >
+            <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+            >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+
+        <div class="alerta-agendamento-icone">
+            <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+            >
+                <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none"></circle>
+            </svg>
+        </div>
+
+        <div class="alerta-agendamento-texto">
+
+            <h4 id="alertaAgendamentoTitulo">
+                Agendamento próximo
+            </h4>
+
+            <p id="alertaAgendamentoMensagem"></p>
+
+        </div>
+
+        <button
+            class="alerta-agendamento-btn"
+            id="alertaAgendamentoOk"
+        >
+            Entendi
+        </button>
+
+    </div>
+
+</div>
+
+<div id="modalConfirmacao" class="modal-confirmacao-overlay">
+
+    <div class="modal-confirmacao">
+
+        <div class="modal-confirmacao-icone">
+            <i class="fa-solid fa-circle-question"></i>
+        </div>
+
+        <h3 id="confirmacaoTitulo">
+            Confirmar ação
+        </h3>
+
+        <p id="confirmacaoMensagem">
+            Deseja realmente continuar?
+        </p>
+
+        <div class="modal-confirmacao-acoes">
+
+            <button
+                type="button"
+                id="confirmacaoCancelar"
+                class="btn-confirmacao-cancelar"
+            >
+                Cancelar
+            </button>
+
+            <button
+                type="button"
+                id="confirmacaoConfirmar"
+                class="btn-confirmacao-confirmar"
+            >
+                Confirmar
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+    <div id="dashboard" class="dashboard">
+
+        <!-- SIDEBAR -->
+        {% include 'base.html' %}
+
+        {% include 'config.html' %}
+
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <div class="topbar">
+
+                <div class="topbar-actions">
+                    <div class="icone-logo-menutoggle">
+                        <img
+                            src="/static/assets/Gemini_Generated_Image_a9lf05a9lf05a9lf.png"
+                            alt=""
+                        >
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <button
+                        class="icon-button-config"
+                        onclick="modalConfig(event)"
+                        aria-label="Configurações"
+                    >
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            aria-hidden="true"
+                        >
+                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+
+                    {% for usuario in usuarios %}
+                        {% if usuario.id == id_logado %}
+                            <div class="perfil-mobile">
+                                <div class="user-mobile">
+                                    <img
+                                        src="{{ usuario.image if usuario.image else '/static/assets/foto-perfil.png' }}"
+                                        class="imagem-perfil"
+                                        alt="Foto de perfil de {{ usuario.name }}"
+                                    >
+                                </div>
                             </div>
+                        {% endif %}
+                    {% endfor %}
+
+                </div>
+
+                <div class="topbar-actions">
+                    <button class="icon-button-sair" onclick="realizarLogout()">
+                        <a aria-label="Sair">
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                aria-hidden="true"
+                            >
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                        </a>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- CONTEÚDO -->
+            <div class="content-wrapper">
+                <div class="content-main">
+
+                    <section class="section historico-card">
+
+                        <div class="section-header-historico">
+                            <div>
+                                <h2>Histórico de Agendamentos</h2>
+                                <span>Acompanhe e consulte todos os seus agendamentos.</span>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper">
 
                             <table class="table-historico">
+
                                 <thead>
                                     <tr>
                                         <th>Nome</th>
@@ -58,143 +296,379 @@
                                         <th>Tipo</th>
                                         <th>Status</th>
                                         <th>Data</th>
+                                        <th>Ações</th>
                                     </tr>
                                 </thead>
+
                                 <tbody>
+
                                     {% for history in historico %}
-                                    {% if history.user_id == id_logado %}
-                                    <tr>
-                                        <td>
-                                            <div class="td-nome">
-                                                <div class="icone-history">
-                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                                                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                                                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                                                    </svg>
-                                                </div>
-                                                <div class="nome-info">
-                                                    <h3>{{ history.name }}</h3>
-                                                    <span>{{ history.purpose }}</span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td class="td-horario">
-                                            {{ history.start_time }} - {{ history.end_time }}
-                                        </td>
-                                        <td>
-                                            <span class="tipo-badge">{{ history.type }}</span>
-                                        </td>
-                                        <td>
-                                           {% if history.status == 'Confirmado' %}
-                                            <span class="status-badge approved">{{ history.status }}</span>
-                                            {% elif history.status == 'Pendente'  %}
-                                            <span class="status-badge pending">{{ history.status }}</span>
-                                            {% elif history.status == 'Cancelado'  %}
-                                            <span class="status-badge cancelled">{{ history.status }}</span>
-                                            {% else %}
-                                            <span class="status-badge active">{{ history.status }}</span>
-                                            {% endif %}
+                                        {% if history.user_id == id_logado %}
+                                            <tr>
 
-                                             {%if history.status =='Confirmado'%}
-                                             <button class="cancelar" onclick="cancelarHistorico('{{ history.id }}')"> 
-                                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                </svg></button>
-                                         
-                                             {%endif%}   
-                                        </td>
-                                        <td class="td-data">
-                                            {{ history.historico_date }}
-                                        </td>
-                                    </tr>
-                                    {% endif %}
+                                                <td data-label="Nome">
+                                                    <div class="td-nome">
+
+                                                        <div class="icone-history">
+                                                            <svg
+                                                                width="20"
+                                                                height="20"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                stroke-width="2"
+                                                                aria-hidden="true"
+                                                            >
+                                                                <rect x="3" y="3" width="7" height="7"></rect>
+                                                                <rect x="14" y="3" width="7" height="7"></rect>
+                                                                <rect x="14" y="14" width="7" height="7"></rect>
+                                                                <rect x="3" y="14" width="7" height="7"></rect>
+                                                            </svg>
+                                                        </div>
+
+                                                        <div class="nome-info">
+                                                            <h3>{{ history.name }}</h3>
+                                                            <span>{{ history.purpose }}</span>
+                                                        </div>
+
+                                                    </div>
+                                                </td>
+
+                                                <td class="td-horario" data-label="Horário">
+                                                    {{ history.start_time }} - {{ history.end_time }}
+                                                </td>
+
+                                                <td data-label="Tipo">
+                                                    <span class="tipo-badge">{{ history.type }}</span>
+                                                </td>
+
+                                                <td data-label="Status">
+                                                    {% if history.status == 'Confirmado' %}
+                                                        <span class="status-badge approved">{{ history.status }}</span>
+                                                    {% elif history.status == 'Pendente' %}
+                                                        <span class="status-badge pending">{{ history.status }}</span>
+                                                    {% elif history.status == 'Cancelado' %}
+                                                        <span class="status-badge cancelled">{{ history.status }}</span>
+                                                    {% else %}
+                                                        <span class="status-badge active">{{ history.status }}</span>
+                                                    {% endif %}
+                                                </td>
+
+                                                <td class="td-data" data-label="Data">
+                                                    {{ history.historico_date }}
+                                                </td>
+
+                                                <td class="td-acoes" data-label="Ações">
+                                                    <div class="acoes-wrapper">
+
+                                                        <button
+                                                            type="button"
+                                                            class="btn-acoes-toggle"
+                                                            onclick="toggleAcoes(event, this)"
+                                                            aria-label="Abrir ações"
+                                                            aria-haspopup="true"
+                                                        >
+                                                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                                <circle cx="12" cy="5" r="1.9"></circle>
+                                                                <circle cx="12" cy="12" r="1.9"></circle>
+                                                                <circle cx="12" cy="19" r="1.9"></circle>
+                                                            </svg>
+                                                        </button>
+
+                                                        <div class="opcoes-td">
+                                                            <ul>
+                                                                {% if history.status == 'Confirmado' %}
+                                                                    <li
+                                                                        class="op-cancelar"
+                                                                        onclick="cancelarHistorico('{{ history.id }}')"
+                                                                    >
+                                                                        Cancelar
+                                                                    </li>
+                                                                {% endif %}
+
+                                                                <li
+                                                                    class="op-deletar"
+                                                                    onclick="deletarHistorico('{{ history.id }}')"
+                                                                >
+                                                                    Deletar
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+
+                                                    </div>
+                                                </td>
+
+                                            </tr>
+                                        {% endif %}
                                     {% endfor %}
-                                    
-                                  
+
                                     {% for historyEquip in historico_equip %}
-                                    {% if historyEquip.user_id == id_logado %}
-                                    <tr>
-                                        <td>
-                                            <div class="td-nome">
-                                                <div class="icone-history">
-                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                                                    </svg>
-                                                </div>
-                                                <div class="nome-info">
-                                                    <h3>{{ historyEquip.equipamento_nome }}</h3>
-                                                    <span>{{ historyEquip.finalidade }}</span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td class="td-horario">
-                                            {{ historyEquip.hora_inicio }} - {{ historyEquip.hora_fim }}
-                                        </td>
-                                        <td>
-                                            <span class="tipo-badge">Equipamento</span>
-                                        </td>
-                                        <td>
-                                            {% if historyEquip.status == 'Confirmado' %}
-                                            <span class="status-badge approved">{{ historyEquip.status }}</span>
-                                            {% elif historyEquip.status == 'Pendente'  %}
-                                            <span class="status-badge pending">{{ historyEquip.status }}</span>
-                                            {% elif historyEquip.status == 'Cancelado'  %}
-                                            <span class="status-badge cancelled">{{ historyEquip.status }}</span>
-                                            {% else %}
-                                            <span class="status-badge active">{{ historyEquip.status }}</span>
-                                            {% endif %}
+                                        {% if historyEquip.user_id == id_logado %}
+                                            <tr>
 
-                                             {%if historyEquip.status =='Confirmado'%}
-                                            
-                                             <button class="cancelar" onclick="console.log('ID:', '{{historyEquip.id }}'); cancelarHistoricoEquip('{{ historyEquip.id }}')">   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                </svg></button>
-                                       
-                                             {%endif%}   
-                                        </td>
-                                        <td class="td-data">
-                                            {{ historyEquip.data_equip }}
-                                        </td>
-                                    </tr>
-                                    {% endif %}
+                                                <td data-label="Nome">
+                                                    <div class="td-nome">
+
+                                                        <div class="icone-history equip">
+                                                            <svg
+                                                                width="20"
+                                                                height="20"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                stroke-width="2"
+                                                                aria-hidden="true"
+                                                            >
+                                                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                                                            </svg>
+                                                        </div>
+
+                                                        <div class="nome-info">
+                                                            <h3>{{ historyEquip.equipamento_nome }}</h3>
+                                                            <span>{{ historyEquip.finalidade }}</span>
+                                                        </div>
+
+                                                    </div>
+                                                </td>
+
+                                                <td class="td-horario" data-label="Horário">
+                                                    {{ historyEquip.hora_inicio }} - {{ historyEquip.hora_fim }}
+                                                </td>
+
+                                                <td data-label="Tipo">
+                                                    <span class="tipo-badge">Equipamento</span>
+                                                </td>
+
+                                                <td data-label="Status">
+                                                    {% if historyEquip.status == 'Confirmado' %}
+                                                        <span class="status-badge approved">{{ historyEquip.status }}</span>
+                                                    {% elif historyEquip.status == 'Pendente' %}
+                                                        <span class="status-badge pending">{{ historyEquip.status }}</span>
+                                                    {% elif historyEquip.status == 'Cancelado' %}
+                                                        <span class="status-badge cancelled">{{ historyEquip.status }}</span>
+                                                    {% else %}
+                                                        <span class="status-badge active">{{ historyEquip.status }}</span>
+                                                    {% endif %}
+                                                </td>
+
+                                                <td class="td-data" data-label="Data">
+                                                    {{ historyEquip.data_equip }}
+                                                </td>
+
+                                                <td class="td-acoes" data-label="Ações">
+                                                    <div class="acoes-wrapper">
+
+                                                        <button
+                                                            type="button"
+                                                            class="btn-acoes-toggle"
+                                                            onclick="toggleAcoes(event, this)"
+                                                            aria-label="Abrir ações"
+                                                            aria-haspopup="true"
+                                                        >
+                                                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                                <circle cx="12" cy="5" r="1.9"></circle>
+                                                                <circle cx="12" cy="12" r="1.9"></circle>
+                                                                <circle cx="12" cy="19" r="1.9"></circle>
+                                                            </svg>
+                                                        </button>
+
+                                                        <div class="opcoes-td">
+                                                            <ul>
+                                                                {% if historyEquip.status == 'Confirmado' %}
+                                                                    <li
+                                                                        class="op-cancelar"
+                                                                        onclick="cancelarHistoricoEquip('{{ historyEquip.id }}')"
+                                                                    >
+                                                                        Cancelar
+                                                                    </li>
+                                                                {% endif %}
+
+                                                                <li
+                                                                    class="op-deletar"
+                                                                    onclick="deletarHistoricoEquip('{{ historyEquip.id }}')"
+                                                                >
+                                                                    Deletar
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+
+                                                    </div>
+                                                </td>
+
+                                            </tr>
+                                        {% endif %}
                                     {% endfor %}
+
                                 </tbody>
                             </table>
-                        </section>
-        <script>
-            function cancelarHistorico(id) {
-                if (!confirm("Deseja cancelar este agendamento?")) return;
 
-                fetch(`/historico/cancelar/${id}`, { method: "POST" })
-                    .then(res => res.json())
-                    .then(data => {
-                        mostrarToast(data.mensagem, "sucesso");
-                        location.reload();
-                    })
-                    .catch(() => mostrarToast("Erro ao cancelar", "erro"));
-            }
+                        </div>
 
-            function cancelarHistoricoEquip(id) {
-                if (!confirm("Deseja cancelar este equipamento?")) return;
+                        <!-- VERSÃO MOBILE: AGRUPADA POR DATA -->
+                        <div class="historico-mobile-grouped">
 
-                fetch(`/historico_equipamentos/cancelar/${id}`, { method: "POST" })
-                    .then(res => res.json())
-                    .then(data => {
-                        mostrarToast(data.mensagem, "sucesso");
-                      
-                        location.reload();
-                    })
-                    .catch(() => mostrarToast("Erro ao cancelar", "erro"));
-            }
-        </script>
+                            {% for data_val, label_data, label_dia_semana, itens_do_dia in grupos_historico %}
+                                <div class="historico-data-group">
 
-    </main>
-</div>
-  <script src="/static/Javascript/menu.js"></script>
+                                    <div class="historico-data-header">
+                                        <h3>{{ label_data }}</h3>
+                                        <span>{{ label_dia_semana }}</span>
+                                    </div>
+
+                                    {% for item in itens_do_dia %}
+                                        {% set badge_class = 'pending' if item.status == 'Pendente' else 'approved' if item.status == 'Confirmado' else 'concluded' if item.status == 'Concluido' else 'cancelled' if item.status == 'Cancelado' else 'active' %}
+
+                                        <div class="historico-card-mobile border-{{ badge_class }}">
+
+                                            <div class="historico-card-mobile-top">
+
+                                                <h4>{{ item.nome }}</h4>
+
+                                                <div class="acoes-wrapper">
+
+                                                    <button
+                                                        type="button"
+                                                        class="btn-acoes-toggle"
+                                                        onclick="toggleAcoes(event, this)"
+                                                        aria-label="Abrir ações"
+                                                        aria-haspopup="true"
+                                                    >
+                                                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                            <circle cx="12" cy="5" r="1.9"></circle>
+                                                            <circle cx="12" cy="12" r="1.9"></circle>
+                                                            <circle cx="12" cy="19" r="1.9"></circle>
+                                                        </svg>
+                                                    </button>
+
+                                                    <div class="opcoes-td">
+                                                        <ul>
+
+                                                            {% if item.tipo_origem == 'ambiente' %}
+
+                                                                <li
+                                                                    class="op-editar"
+                                                                    onclick="abrirModalEditarHistorico('{{ item.id }}')"
+                                                                >
+                                                                    Editar
+                                                                </li>
+
+                                                                {% if item.status == 'Confirmado' %}
+                                                                    <li
+                                                                        class="op-cancelar"
+                                                                        onclick="cancelarHistorico('{{ item.id }}')"
+                                                                    >
+                                                                        Cancelar
+                                                                    </li>
+                                                                {% endif %}
+
+                                                                <li
+                                                                    class="op-deletar"
+                                                                    onclick="deletarHistorico('{{ item.id }}')"
+                                                                >
+                                                                    Deletar
+                                                                </li>
+
+                                                            {% else %}
+
+                                                                <li
+                                                                    class="op-editar"
+                                                                    onclick="abrirModalEditarHistoricoEquip('{{ item.id }}')"
+                                                                >
+                                                                    Editar
+                                                                </li>
+
+                                                                {% if item.status == 'Confirmado' %}
+                                                                    <li
+                                                                        class="op-cancelar"
+                                                                        onclick="cancelarHistoricoEquip('{{ item.id }}')"
+                                                                    >
+                                                                        Cancelar
+                                                                    </li>
+                                                                {% endif %}
+
+                                                                <li
+                                                                    class="op-deletar"
+                                                                    onclick="deletarHistoricoEquip('{{ item.id }}')"
+                                                                >
+                                                                    Deletar
+                                                                </li>
+
+                                                            {% endif %}
+
+                                                        </ul>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                            <div class="historico-card-mobile-info">
+
+                                                {% if item.local %}
+                                                    <span>
+                                                        <svg
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            stroke-width="2"
+                                                            stroke-linecap="round"
+                                                            stroke-linejoin="round"
+                                                            aria-hidden="true"
+                                                        >
+                                                            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"></path>
+                                                            <circle cx="12" cy="10" r="3"></circle>
+                                                        </svg>
+
+                                                        {{ item.local }}
+                                                    </span>
+                                                {% endif %}
+
+                                                <span>
+                                                    <svg
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="2"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                                    </svg>
+
+                                                    {{ item.hora_inicio[:5] }} - {{ item.hora_fim[:5] }}
+                                                </span>
+
+                                            </div>
+
+                                            <span class="status-badge {{ badge_class }}">
+                                                {{ item.status }}
+                                            </span>
+
+                                        </div>
+                                    {% endfor %}
+
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="/static/Javascript/menu.js"></script>
+    <script src="/static/Javascript/historico.js"></script>
+    <script src="/static/Javascript/realizarLogout.js"></script>
+
 </body>
+
 </html>
+

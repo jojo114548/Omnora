@@ -1,297 +1,1020 @@
 /* ======================================================
-   OVERLAY
+   MODAL CONFIGURAÇÕES DE USUÁRIO — OMNORA
+   Todos os seletores são escopados em #modalUsuarioConfig (perfil)
+   e #edit-config-modal (edição) para não conflitar com outros modais.
 ====================================================== */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.55);
-  display: none;
-  justify-content: center !important; /* ✅ FORÇAR CENTRALIZAÇÃO */
-  align-items: center !important; /* ✅ FORÇAR CENTRALIZAÇÃO */
- z-index: 10000 !important; /* ✅ AUMENTAR PARA 10000 */
-  animation: overlayFadeIn 0.3s ease;
+
+/* ---------- Tokens de design (escopados no modal) ---------- */
+:is(#modalUsuarioConfig, #edit-config-modal) {
+  --eq-navy: #0f1b4d;
+  --eq-text: #1e2a52;
+  --eq-muted: #5b6b8c;
+  --eq-icon: #7c8db0;
+  --eq-primary: #2563eb;
+  --eq-primary-strong: #1d4ed8;
+  --eq-cyan: #38bdf8;
+  --eq-white: #ffffff;
+  --eq-bg-soft: #f4f8ff;
+  --eq-bg-tint: #eaf2ff;
+  --eq-border: #dbe7fb;
+  --eq-border-soft: #e6eefb;
+  --eq-border-strong: #bfd4f7;
+  --eq-danger: #dc2626;
+  --eq-radius-field: 14px;
+  --eq-gradient: linear-gradient(90deg, #1d4ed8 0%, #2563eb 50%, #38bdf8 100%);
+  --eq-gradient-diag: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #38bdf8 100%);
 }
 
+/* ======================================================
+   OVERLAYS
+   #modalUsuarioConfig  -> perfil do usuário logado
+   #edit-config-modal   -> edição (o JS alterna style="display")
+====================================================== */
+:is(#modalUsuarioConfig, #edit-config-modal) {
+  position: fixed;
+  inset: 0;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  animation: eqUserFadeIn 0.2s ease-out;
+}
 
+#modalUsuarioConfig {
+  z-index: 10000;
+  background: rgba(15, 27, 77, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* O modal de edição abre por cima do perfil */
+#edit-config-modal {
+  z-index: 10010;
+}
+
+/* Abertura: aceita style="display:flex|block" ou a classe .active */
+:is(#modalUsuarioConfig, #edit-config-modal)[style*="flex"],
+:is(#modalUsuarioConfig, #edit-config-modal)[style*="block"],
+:is(#modalUsuarioConfig, #edit-config-modal).active {
+  display: flex !important;
+}
+
+/* Fundo clicável do modal de edição (onclick="fecharEditarUsuario()") */
+#edit-config-modal > .modal-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  background: rgba(15, 27, 77, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: none;
+  z-index: 0;
+}
+
+#edit-config-modal .modal-container {
+  z-index: 1;
+}
+
+@keyframes eqUserFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes eqUserSlideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ======================================================
+   CONTEÚDO DO MODAL
+   (coluna flex: cabeçalho fixo + corpo com rolagem + rodapé fixo)
+====================================================== */
+:is(#modalUsuarioConfig, #edit-config-modal) .modal-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 620px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  background: var(--eq-white);
+  border: 1px solid var(--eq-border);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(15, 27, 77, 0.22),
+              0 8px 20px rgba(37, 99, 235, 0.08);
+  animation: eqUserSlideUp 0.3s ease-out;
+  color: var(--eq-text);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .modal-container *,
+:is(#modalUsuarioConfig, #edit-config-modal) .modal-container *::before,
+:is(#modalUsuarioConfig, #edit-config-modal) .modal-container *::after {
+  box-sizing: border-box;
+}
+
+/* ======================================================
+   CABEÇALHO
+====================================================== */
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-header {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 64px 18px 24px;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f7ff 100%);
+  border-bottom: 1px solid var(--eq-border);
+  overflow: hidden;
+}
+
+/* Brilho decorativo discreto no canto superior direito */
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-header::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -40px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, rgba(56, 189, 248, 0.3), rgba(37, 99, 235, 0.14) 55%, transparent 72%);
+  pointer-events: none;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-header__icon {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--eq-gradient-diag);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-header__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-header__text {
+  position: relative;
+  min-width: 0;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-header h2 {
+  margin: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+  text-shadow: none;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--eq-navy);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-header h2::before,
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-header h2::after {
+  content: none;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-header p {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--eq-muted);
+}
 
 /* ======================================================
    BOTÃO FECHAR
 ====================================================== */
-.modal-close,
-.modal-container .modal-close {
+:is(#modalUsuarioConfig, #edit-config-modal) .modal-close {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 50%;
+  right: 18px;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  float: none;
+  border: 0;
+  border-radius: 10px;
   background: transparent;
-  border: none;
-  font-size: 1.2rem;
-  font-weight: 700;
+  color: var(--eq-muted);
+  font-size: 1.6rem;
+  font-weight: 300;
+  line-height: 1;
   cursor: pointer;
-  color: #374151;
-
-  z-index: 10; 
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-.modal-close:hover {
-  color: #111827;
+:is(#modalUsuarioConfig, #edit-config-modal) .modal-close:hover {
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--eq-primary-strong);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .modal-close:active {
+  background: rgba(37, 99, 235, 0.14);
 }
 
 /* ======================================================
-   SEÇÃO DE USUÁRIO
+   FORMULÁRIO (corpo com rolagem + rodapé fixo)
 ====================================================== */
-.section-usuario {
-  margin-top: 1rem;
+#edit-config-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  gap: 0;
 }
 
-.cards-grid-usuario {
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 22px 24px 26px;
+  background: #ffffff;
+  scrollbar-width: thin;
+  scrollbar-color: var(--eq-border-strong) transparent;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-body::-webkit-scrollbar {
+  width: 8px;
+}
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-body::-webkit-scrollbar-thumb {
+  background: var(--eq-border-strong);
+  border-radius: 8px;
+}
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-body::-webkit-scrollbar-thumb:hover {
+  background: #93b4ee;
+}
+
+/* ======================================================
+   SEÇÕES (título com marcador azul + linha divisória)
+====================================================== */
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-section__head {
+  display: flex;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--eq-border-soft);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-section__head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--eq-navy);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-section__head h3::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #38bdf8, #2563eb);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-section__hint {
+  margin: -2px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--eq-muted);
+}
+
+/* ======================================================
+   GRID DE CAMPOS (2 colunas no desktop)
+====================================================== */
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-field--full {
+  grid-column: 1 / -1;
+}
+
+/* ======================================================
+   LABELS
+====================================================== */
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--eq-navy);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-req {
+  color: var(--eq-primary);
+  margin-left: 2px;
+}
+
+/* ======================================================
+   CAMPOS (input, select, textarea)
+====================================================== */
+#edit-config-form input[type="text"],
+#edit-config-form input[type="number"],
+#edit-config-form input[type="date"],
+#edit-config-form input[type="time"],
+#edit-config-form input[type="email"],
+#edit-config-form select,
+#edit-config-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--eq-text);
+  background: #ffffff;
+  border: 1px solid var(--eq-border);
+  border-radius: var(--eq-radius-field);
+  outline: none;
+  box-shadow: 0 1px 2px rgba(15, 27, 77, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#edit-config-form input::placeholder,
+#edit-config-form textarea::placeholder {
+  color: #94a3c0;
+}
+
+#edit-config-form input[type="text"]:hover,
+#edit-config-form input[type="number"]:hover,
+#edit-config-form input[type="date"]:hover,
+#edit-config-form input[type="time"]:hover,
+#edit-config-form input[type="email"]:hover,
+#edit-config-form select:hover,
+#edit-config-form textarea:hover {
+  border-color: var(--eq-border-strong);
+}
+
+#edit-config-form input[type="text"]:focus,
+#edit-config-form input[type="number"]:focus,
+#edit-config-form input[type="date"]:focus,
+#edit-config-form input[type="time"]:focus,
+#edit-config-form input[type="email"]:focus,
+#edit-config-form select:focus,
+#edit-config-form textarea:focus {
+  border-color: var(--eq-primary);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+  transform: none;
+}
+
+/* Estado de erro (somente após o usuário interagir) */
+#edit-config-form input:user-invalid,
+#edit-config-form select:user-invalid,
+#edit-config-form textarea:user-invalid {
+  border-color: var(--eq-danger);
+}
+
+#edit-config-form input:user-invalid:focus,
+#edit-config-form select:user-invalid:focus,
+#edit-config-form textarea:user-invalid:focus {
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.14);
+}
+
+/* Textarea confortável */
+#edit-config-form textarea {
+  min-height: 112px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+/* Select com seta personalizada */
+#edit-config-form select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+}
+
+/* ---------- Campos com ícone à esquerda ---------- */
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-input {
+  position: relative;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-input__icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  color: var(--eq-icon);
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-input:focus-within .eq-input__icon {
+  color: var(--eq-primary);
+}
+
+#edit-config-form .eq-input > :is(input, select) {
+  padding-left: 42px;
+}
+
+/* ======================================================
+   UPLOAD DE IMAGEM
+   O <input type="file" name="image"> cobre toda a área
+   (invisível), mantendo clique e arrastar-e-soltar nativos.
+====================================================== */
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 124px;
+  padding: 18px;
+  border: 1.5px dashed var(--eq-border-strong);
+  border-radius: var(--eq-radius-field);
+  background: var(--eq-bg-soft);
+  text-align: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload:hover {
+  border-color: var(--eq-primary);
+  background: var(--eq-bg-tint);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload:focus-within {
+  border-color: var(--eq-primary);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload.is-dragover {
+  border-style: solid;
+  border-color: var(--eq-primary);
+  background: #dcebff;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+/* Estado inicial */
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--eq-primary);
+  border: 1px solid var(--eq-border);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__idle strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--eq-navy);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__idle small {
+  font-size: 0.8rem;
+  color: var(--eq-muted);
+}
+
+/* Estado com arquivo selecionado */
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__selected {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  pointer-events: none;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__selected .eq-upload__icon {
+  margin-bottom: 0;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__icon--ok {
+  background: var(--eq-gradient-diag);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload.has-file {
+  border-style: solid;
+  border-color: var(--eq-primary);
+  background: #ffffff;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload.has-file .eq-upload__idle {
+  display: none;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload.has-file .eq-upload__selected {
+  display: flex;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__preview {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--eq-border);
+  background: var(--eq-bg-soft);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__preview[hidden] {
+  display: none;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__filename {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--eq-navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-upload__info small {
+  font-size: 0.8rem;
+  color: var(--eq-primary-strong);
+}
+
+/* ======================================================
+   PERFIL DO USUÁRIO (modal #modalUsuarioConfig)
+====================================================== */
+#modalUsuarioConfig .modal-container {
+  max-width: 460px;
+}
+
+#modalUsuarioConfig .section-usuario {
+  margin: 0;
+}
+
+#modalUsuarioConfig .cards-grid-usuario {
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 20px;
 }
 
-/* ======================================================
-   CARD USUÁRIO
-====================================================== */
-.card-adm-usuario {
-  background: #f9fafb;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+#modalUsuarioConfig .card-adm-usuario {
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s;
+  align-items: center;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--eq-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+  transition: none;
 }
 
-.card-adm-usuario:hover {
-  transform: translateY(-3px);
+#modalUsuarioConfig .card-adm-usuario:hover {
+  transform: none;
 }
 
-.img-usuario img {
+/* Faixa decorativa suave atrás do avatar */
+#modalUsuarioConfig .card-adm-usuario::before {
+  content: "";
+  align-self: stretch;
+  height: 84px;
+  background:
+    radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.35), transparent 60%),
+    linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%);
+}
+
+#modalUsuarioConfig .img-usuario {
+  display: flex;
+  justify-content: center;
+  margin: -48px 0 0;
+}
+
+#modalUsuarioConfig .img-usuario img {
+  width: 96px;
+  height: 96px;
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--eq-bg-soft);
+  box-shadow: 0 0 0 2px var(--eq-border-strong), 0 8px 18px rgba(37, 99, 235, 0.18);
+}
+
+#modalUsuarioConfig .card-body-adm {
   width: 100%;
-  height: 160px;
-  object-fit: cover;
+  padding: 14px 22px 22px;
+  text-align: center;
 }
 
-.card-body-adm {
-  padding: 1rem;
-}
-
-.card-body-adm h3 {
-  font-size: 1.1rem;
+#modalUsuarioConfig .card-body-adm h3 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
   font-weight: 700;
-  margin-bottom: 0.3rem;
-  color: #111827;
+  letter-spacing: -0.01em;
+  color: var(--eq-navy);
 }
 
-.card-body-adm p {
+#modalUsuarioConfig .card-body-adm p {
+  margin: 0 0 14px;
   font-size: 0.9rem;
-  color: #6b7280;
-  margin-bottom: 0.5rem;
+  color: var(--eq-muted);
+  overflow-wrap: anywhere;
 }
 
-.card-body-adm .info {
+#modalUsuarioConfig .card-body-adm .info {
   display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  color: #374151;
-  margin-bottom: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 0.78rem;
+  color: inherit;
 }
 
-/* ======================================================
-   AÇÕES DO CARD
-====================================================== */
-.actions-adm {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-.actions-adm .btn-details,
-.actions-adm .btn-reserve {
-  padding: 0.4rem 0.9rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
+#modalUsuarioConfig .chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 0.78rem;
   font-weight: 600;
-  border: none;
-  cursor: pointer;
-  transition: background 0.2s;
+  border-radius: 999px;
+  border: 1px solid var(--eq-border);
+  background: var(--eq-bg-tint);
+  color: var(--eq-primary-strong);
 }
 
-.actions-adm .btn-details {
-  background: #ef4444;
-  color: #ffffff;
+#modalUsuarioConfig .chip--status {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #64748b;
 }
 
-.actions-adm .btn-details:hover {
-  background: #dc2626;
+#modalUsuarioConfig .chip--status[data-status="ativo" i] {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
 }
 
-.actions-adm .btn-reserve {
-  background: #0F1B2E;
-  color: #ffffff;
-}
-
-.actions-adm .btn-reserve:hover {
-  background: #0F1B2E;
-}
-
-/* ======================================================
-   FORMULÁRIO DE EDIÇÃO
-====================================================== */
-
-.booking-header{
-
-    background:#128489;
-    position: absolute;
-    top: 0;
-    left: 0;
-    min-width: 100%;
-    padding:28px 40px;
-    text-align:center;
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-}
-.booking-header h2 {
-
-    color:#fff;
-
-    font-size:26px;
-
-    margin:0;
-}
-
-.booking-header p {
-  color:rgba(255,255,255,.85);
-
-    margin-top:8px;
-}
-.booking-form{
-  margin-top: 20px;
-}
-.booking-form .form-group,
-.booking-form .form-row {
+/* Ações do card */
+#modalUsuarioConfig .actions-adm {
   display: flex;
-    flex:1;
-    padding:0;
-    margin:0;
-    border:none;
-    background:transparent;
-    box-shadow:none;
+  justify-content: stretch;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--eq-border-soft);
 }
 
-.booking-form .form-row {
-  flex-direction: row;
-  gap: 1rem;
+#modalUsuarioConfig .actions-adm button {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 18px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
+              box-shadow 0.2s ease, transform 0.15s ease, filter 0.2s ease;
 }
 
-.booking-form label {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #0F1B2E;
+#modalUsuarioConfig .actions-adm button svg {
+  width: 17px;
+  height: 17px;
 }
 
-.booking-form input,
-.booking-form select,
-.booking-form textarea {
-  padding: 0.55rem 0.9rem;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
-  font-size: 0.875rem;
+/* Excluir (ação destrutiva, suave até o hover) */
+#modalUsuarioConfig .actions-adm .btn-details-usuario {
+  color: var(--eq-danger);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+#modalUsuarioConfig .actions-adm .btn-details-usuario:hover {
+  color: #ffffff;
+  background: var(--eq-danger);
+  border-color: var(--eq-danger);
+}
+
+/* Editar (ação principal) */
+#modalUsuarioConfig .actions-adm .btn-reserve-usuario {
+  color: #ffffff;
+  background: var(--eq-gradient);
+  border: 0;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.26);
+}
+
+#modalUsuarioConfig .actions-adm .btn-reserve-usuario:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.32);
+}
+
+#modalUsuarioConfig .actions-adm button:active {
+  transform: scale(0.99);
+}
+
+#modalUsuarioConfig .actions-adm button:focus-visible {
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.booking-form input:focus,
-.booking-form select:focus,
-.booking-form textarea:focus {
-  border-color: #0F1B2E;
-  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
-}
-
-.booking-form .preview {
-  width: 120px;
-  height: 120px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-top: 0.5rem;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
 }
 
 /* ======================================================
-   FORM ACTIONS
+   FOTO DO PERFIL (modal #edit-config-modal)
+   Preview: #edit-usuario-preview-imagem (controlado pelo JS)
+   Upload:  #edit-image-atual (input real, name="image")
 ====================================================== */
-.booking-form .form-actions {
+#edit-config-modal .eq-photo {
   display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  align-items: center;
+  gap: 16px;
 }
 
-.booking-form .btn-primary {
-  background: #128489;;
-  color: #ffffff;
-  border: none;
-  padding: 0.55rem 1.2rem;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
+#edit-config-modal .eq-photo .eq-upload {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 96px;
 }
 
-.booking-form .btn-primary:hover {
-  background: #12838991;;
+#edit-config-modal #edit-usuario-preview-imagem {
+  flex: 0 0 auto;
+  width: 80px;
+  height: 80px;
+  margin: 0;
+  object-fit: cover;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: var(--eq-bg-soft);
+  box-shadow: 0 0 0 2px var(--eq-border-strong), 0 6px 14px rgba(37, 99, 235, 0.14);
 }
 
-.booking-form .btn-secondary {
-  background: #e5e7eb;
-  color: #0F1B2E;
-  border: none;
-  padding: 0.55rem 1.2rem;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.booking-form .btn-secondary:hover {
-  background: #d1d5db;
+/* Sem imagem definida: não mostra o ícone de imagem quebrada */
+#edit-config-modal #edit-usuario-preview-imagem:not([src]),
+#edit-config-modal #edit-usuario-preview-imagem[src=""] {
+  display: none;
 }
 
 /* ======================================================
-   ANIMAÇÕES
+   RODAPÉ (ações alinhadas à direita)
 ====================================================== */
-@keyframes overlayFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 14px 24px;
+  background: var(--eq-bg-soft);
+  border-top: 1px solid var(--eq-border);
 }
 
-@keyframes modalFadeIn {
-  from { 
-    opacity: 0; 
-    transform: scale(0.95); 
-  }
-  to { 
-    opacity: 1; 
-    transform: scale(1); 
-  }
+/* Botão principal */
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-footer .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 22px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background: var(--eq-gradient);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.26);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-footer .btn-primary svg {
+  width: 18px;
+  height: 18px;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-footer .btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.32);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-footer .btn-primary:active {
+  transform: translateY(0) scale(0.99);
+  filter: brightness(0.97);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-footer .btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28), 0 8px 18px rgba(37, 99, 235, 0.26);
+}
+
+/* Botão secundário (Cancelar) */
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-footer .btn-cancelar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 22px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--eq-navy);
+  background: #ffffff;
+  border: 1px solid var(--eq-border-strong);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-footer .btn-cancelar:hover {
+  background: var(--eq-bg-tint);
+  border-color: #93b4ee;
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-footer .btn-cancelar:active {
+  transform: scale(0.99);
+}
+
+:is(#modalUsuarioConfig, #edit-config-modal) .eq-footer .btn-cancelar:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
 }
 
 /* ======================================================
    RESPONSIVO
 ====================================================== */
+
+/* Tablet */
+@media (max-width: 768px) {
+  :is(#modalUsuarioConfig, #edit-config-modal) {
+    padding: 12px;
+  }
+}
+
+/* Smartphone: uma coluna, modal como "bottom sheet" */
 @media (max-width: 600px) {
-  .booking-form .form-row {
-    flex-direction: column;
+  :is(#modalUsuarioConfig, #edit-config-modal) {
+    align-items: flex-end;
+    padding: 0;
   }
 
-  .cards-grid-usuario {
+  :is(#modalUsuarioConfig, #edit-config-modal) .modal-container {
+    max-width: 100%;
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+
+  :is(#modalUsuarioConfig, #edit-config-modal) .eq-header {
+    padding: 16px 56px 14px 18px;
+  }
+
+  :is(#modalUsuarioConfig, #edit-config-modal) .modal-close {
+    right: 12px;
+  }
+
+  :is(#modalUsuarioConfig, #edit-config-modal) .eq-body {
+    gap: 22px;
+    padding: 18px 18px 22px;
+  }
+
+  :is(#modalUsuarioConfig, #edit-config-modal) .eq-grid {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  :is(#modalUsuarioConfig, #edit-config-modal) .eq-upload {
+    min-height: 116px;
+    padding: 16px;
+  }
+
+
+  /* Botões em largura total, ação principal no topo */
+  :is(#modalUsuarioConfig, #edit-config-modal) .eq-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 480px) {
+  #edit-config-modal .eq-photo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #edit-config-modal #edit-usuario-preview-imagem {
+    align-self: center;
+  }
+
+  #modalUsuarioConfig .actions-adm {
+    flex-direction: column-reverse;
+  }
+}
+
+/* Respeita preferência por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  :is(#modalUsuarioConfig, #edit-config-modal),
+  :is(#modalUsuarioConfig, #edit-config-modal) .modal-container {
+    animation: none;
+  }
+
+  :is(#modalUsuarioConfig, #edit-config-modal) *,
+  :is(#modalUsuarioConfig, #edit-config-modal) *::before,
+  :is(#modalUsuarioConfig, #edit-config-modal) *::after {
+    transition: none !important;
   }
 }

@@ -1,98 +1,320 @@
+
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel do Administrador - Sistema de Agendamentos</title>
-    <link rel="stylesheet" href="/static/Css/painelAdm.css">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
+    <title>Omnora — Painel Administrativo</title>
+
+    <link rel="stylesheet" href="/static/Css/painelAdm.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body>
-   
 
-        
-        <main class="adm-panel">
-            <!-- Topbar -->
-            <div class="topbar">
-                
-                
-               
-                <!-- Topbar Principal -->
-                <div class="topbar-main">
-                    <h2>Painel do Administrador</h2>
+<body>
+
+    <div class="navbar-lateral">
+        <div class="navbar-lateral-header">
+            <div class="logo">
+                <img src="/static/assets/Gemini_Generated_Image_a9lf05a9lf05a9lf.png" alt="Omnora">
+            </div>
+        </div>
+
+        {% for usuario in usuarios %}
+            {% if usuario.id == id_logado %}
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <img
+                            src="{{ usuario.image if usuario.image else '/static/assets/foto-perfil.png' }}"
+                            class="imagem-perfil"
+                            alt="Foto de perfil de {{ usuario.name }}"
+                        >
+                    </div>
+
+                    <div class="user-info">
+                        <div class="user-name">{{ usuario.name }}</div>
+                    </div>
                 </div>
-               
-<div class="topbar-sair">
-                  <a href="/index" style=" color: #F87171;">
-                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
+            {% endif %}
+        {% endfor %}
+
+        <nav class="sidebar-nav">
+            <a
+                href="/index"
+                class="nav-item {{ 'active' if request.path == '/index' else '' }}"
+                {{ 'aria-current=page' if request.path == '/index' else '' }}
+            >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Dashboard</span>
+            </a>
+
+            <a
+                href="/ambientes"
+                class="nav-item {{ 'active' if request.path == '/ambientes' else '' }}"
+                {{ 'aria-current=page' if request.path == '/ambientes' else '' }}
+            >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Ambientes</span>
+            </a>
+
+            <a
+                href="/equipamentos"
+                class="nav-item {{ 'active' if request.path == '/equipamentos' else '' }}"
+                {{ 'aria-current=page' if request.path == '/equipamentos' else '' }}
+            >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                </svg>
+                <span>Equipamentos</span>
+            </a>
+
+            <a
+                href="/eventos"
+                class="nav-item {{ 'active' if request.path == '/eventos' else '' }}"
+                {{ 'aria-current=page' if request.path == '/eventos' else '' }}
+            >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Eventos</span>
+            </a>
+
+            <a
+                href="/historico"
+                class="nav-item {{ 'active' if request.path == '/historico' else '' }}"
+                {{ 'aria-current=page' if request.path == '/historico' else '' }}
+            >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>Histórico</span>
+            </a>
+
+            {% if logado.role == 'admin' %}
+                <a
+                    href="/painelAdm"
+                    class="nav-item {{ 'active' if request.path == '/painelAdm' else '' }}"
+                    {{ 'aria-current=page' if request.path == '/painelAdm' else '' }}
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
                     </svg>
-                  </a></div>
-                <!-- Navegação por Abas -->
-                <nav class="tabs-navigation">
-                    <button class="tab-item active" data-tab="usuarios" onclick="switchTab('usuarios')">
-                        Usuários
-                     
-                    </button>
-                    <button class="tab-item" data-tab="pendente" onclick="switchTab('pendente')">
-                        Pendentes
-                    </button>
-                    <button class="tab-item" data-tab="ambientes" onclick="switchTab('ambientes')">
-                        Ambientes
-                       
-                    </button>
-                    <button class="tab-item" data-tab="equipamentos" onclick="switchTab('equipamentos')">
-                        Equipamentos
-                       
-                    </button>
-                    <button class="tab-item" data-tab="eventos" onclick="switchTab('eventos')">
-                        Eventos
-                       
-                    </button>
-                    <button class="tab-item" data-tab="historico" onclick="switchTab('historico')">
-                        Histórico Geral
-                    </button>
-                </nav>
+                    <span>Administrador</span>
+                </a>
+            {% endif %}
+        </nav>
+    </div>
+
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <main class="adm-panel">
+
+        <div class="topbar">
+            <div class="topbar-actions">
+                <div class="icone-logo-menutoggle">
+                    <img src="/static/assets/Gemini_Generated_Image_a9lf05a9lf05a9lf.png" alt="Omnora">
+                </div>
             </div>
 
-         
+            <div class="topbar-actions">
+                {% for usuario in usuarios %}
+                    {% if usuario.id == id_logado %}
+                        <div class="perfil-mobile">
+                            <div class="user-mobile">
+                                <img
+                                    src="{{ usuario.image if usuario.image else '/static/assets/foto-perfil.png' }}"
+                                    class="imagem-perfil"
+                                    alt="Foto de perfil de {{ usuario.name }}"
+                                >
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
 
-            <!-- Conteúdo -->
-            <div class="content-wrapper">
-                <div class="content-main">
-                    
-                    <!-- ========== ABA: USUÁRIOS ========== -->
-                    <div class="tab-content active" id="tab-usuarios">
-                        <section class="section-usuario">
-                            <div class="section-header">
-                                <h2>Gerenciar Usuários</h2>
-                                <button class="btn-adicionar" onclick="Cadastrar()">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    </svg>
-                                    Adicionar Usuário
-                                </button>
+            <div class="topbar-actions">
+                <button class="icon-button-sair" onclick="realizarLogout()">
+                    <a aria-label="Sair" title="Sair">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                    </a>
+                </button>
+            </div>
+        </div>
+
+        <div class="content-h2">
+            <div>
+                <h2>Painel Administrativo</h2>
+                <p>Gerencie usuários, pendentes, ambientes, equipamentos, eventos e histórico.</p>
+            </div>
+        </div>
+
+        <div class="content-wrapper">
+            <div class="content-main">
+
+                <div>
+                    <nav class="tabs-navigation" role="tablist" aria-label="Seções do painel">
+
+                        <button
+                            class="tab-item active"
+                            data-tab="usuarios"
+                            title="Usuários"
+                            role="tab"
+                            aria-selected="true"
+                            aria-controls="tab-usuarios"
+                            onclick="switchTab('usuarios')"
+                        >
+                            <i class="fa-solid fa-user"></i>
+                            Usuários
+                        </button>
+
+                        <button
+                            class="tab-item"
+                            data-tab="pendente"
+                            title="Pendentes"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="tab-pendente"
+                            onclick="switchTab('pendente')"
+                        >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            Pendentes
+                        </button>
+
+                        <button
+                            class="tab-item"
+                            data-tab="ambientes"
+                            title="Ambientes"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="tab-ambientes"
+                            onclick="switchTab('ambientes')"
+                        >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <rect x="3" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="14" width="7" height="7"></rect>
+                                <rect x="3" y="14" width="7" height="7"></rect>
+                            </svg>
+                            Ambientes
+                        </button>
+
+                        <button
+                            class="tab-item"
+                            data-tab="equipamentos"
+                            title="Equipamentos"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="tab-equipamentos"
+                            onclick="switchTab('equipamentos')"
+                        >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                            </svg>
+                            Equipamentos
+                        </button>
+
+                        <button
+                            class="tab-item"
+                            data-tab="eventos"
+                            title="Eventos"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="tab-eventos"
+                            onclick="switchTab('eventos')"
+                        >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            Eventos
+                        </button>
+
+                        <button
+                            class="tab-item"
+                            data-tab="historico"
+                            title="Histórico Geral"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="tab-historico"
+                            onclick="switchTab('historico')"
+                        >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            Histórico Geral
+                        </button>
+
+                    </nav>
+                </div>
+
+                <!-- ABA: USUÁRIOS -->
+                <div class="tab-content active" id="tab-usuarios" role="tabpanel">
+                    <section class="section-usuario">
+
+                        <div class="section-header">
+                            <div class="section-title">
+                                <div>
+                                    <h2>Gerenciar Usuários</h2>
+                                    <p>Visualize, edite e gerencie os usuários do sistema.</p>
+                                </div>
                             </div>
 
-                            <table class="table-ambientes">
-                                <thead>
-                                    <tr>
-                                        <th>Usuário</th>
-                                        <th>Email</th>
-                                        <th>Função</th>
-                                        <th>Status</th>
-                                        <th style="text-align: right;">Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for usuario in usuarios %}
+                            <button class="btn-adicionar" onclick="Cadastrar()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                                Adicionar Usuário
+                            </button>
+                        </div>
+
+                        <table class="table-ambientes">
+                            <thead>
+                                <tr>
+                                    <th>Usuário</th>
+                                    <th>Email</th>
+                                    <th>CPF</th>
+                                    <th>Data de Nascimento</th>
+                                    <th>Departamento</th>
+                                    <th>Função</th>
+                                    <th>Status</th>
+                                    <th class="th-acoes">Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for usuario in usuarios %}
                                     <tr>
                                         <td data-label="Usuário">
                                             <div class="td-ambiente">
@@ -102,432 +324,703 @@
                                                 </div>
                                             </div>
                                         </td>
+
                                         <td data-label="Email" class="td-localizacao">
                                             {{ usuario.email }}
                                         </td>
+
+                                        <td data-label="CPF">
+                                            {{ usuario.cpf }}
+                                        </td>
+
+                                        <td data-label="Data de Nascimento">
+                                            {{ usuario.data_nascimento }}
+                                        </td>
+
+                                        <td data-label="Departamento">
+                                            {{ usuario.departamento }}
+                                        </td>
+
                                         <td data-label="Função">
                                             {% if usuario.role == 'admin' %}
-                                            <span class="categoria-badge badge-admin">Admin</span>
+                                                <span class="categoria-badge badge-admin">Admin</span>
                                             {% else %}
-                                            <span class="categoria-badge badge-user">Usuário</span>
+                                                <span class="categoria-badge badge-user">Usuário</span>
                                             {% endif %}
                                         </td>
+
                                         <td data-label="Status">
                                             {% if usuario.status == 'ativo' %}
-                                            <span class="status-badge approved">Ativo</span>
+                                                <span class="status-badge approved">Ativo</span>
                                             {% elif usuario.status == 'inativo' %}
-                                            <span class="status-badge cancelled">Inativo</span>
+                                                <span class="status-badge cancelled">Inativo</span>
                                             {% else %}
-                                            <span class="status-badge pending">{{ usuario.status }}</span>
+                                                <span class="status-badge pending">{{ usuario.status }}</span>
                                             {% endif %}
                                         </td>
+
                                         <td data-label="Ações">
                                             <div class="td-acoes">
-                                                <button class="btn-acao editar" title="Editar"
-                                                    onclick="abrirEditarUsuario('{{ usuario.id }}', '{{ usuario.image }}', '{{ usuario.name }}', '{{ usuario.email }}', '{{ usuario.cpf }}', '{{ usuario.rg }}', '{{ usuario.data_nascimento }}', '{{ usuario.telefone }}', '{{ usuario.endereco }}', '{{ usuario.departamento }}', '{{ usuario.funcao }}', '{{ usuario.role }}', '{{ usuario.status }}')">
+                                                <button
+                                                    class="btn-acao editar"
+                                                    title="Editar"
+                                                    onclick="abrirEditarUsuarioADM('{{ usuario.id }}', '{{ usuario.image }}', '{{ usuario.name }}', '{{ usuario.email }}', '{{ usuario.cpf }}', '{{ usuario.rg }}', '{{ usuario.data_nascimento }}', '{{ usuario.telefone }}', '{{ usuario.endereco }}', '{{ usuario.departamento }}', '{{ usuario.funcao }}', '{{ usuario.role }}', '{{ usuario.status }}')"
+                                                >
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                                     </svg>
                                                 </button>
-                                                <button class="btn-acao excluir" title="Excluir" onclick="deletarUsuario('{{ usuario.id }}')">
+
+                                                <button
+                                                    class="btn-acao excluir"
+                                                    title="Excluir"
+                                                    onclick="deletarUsuario('{{ usuario.id }}')"
+                                                >
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                         <polyline points="3 6 5 6 21 6"></polyline>
                                                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                                     </svg>
                                                 </button>
-                                                <button onclick="resetarSenhaPadrao('{{ usuario.id }}')" class="btn-table-action primary">
-  Resetar Senha Padrão
-</button>
 
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </section>
-                    </div>
-
-                    <!-- ========== ABA: PENDENTES ========== -->
-                    <div class="tab-content" id="tab-pendente">
-                        <section class="section-pendentes">
-                            <div class="section-header">
-                                <h2>Agendamentos Pendentes</h2>
-                                <span style="color: #6b7280; font-size: 14px;">Aprovar ou rejeitar solicitações de agendamento</span>
-                            </div>
-
-                            <table class="table-ambientes">
-                                <thead>
-                                    <tr>
-                                        <th>Item</th>
-                                        <th>Finalidade</th>
-                                        <th>Data/Hora</th>
-                                        <th>Status</th>
-                                        <th style="text-align: right;">Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <!-- Pendentes de Ambientes -->
-                                    {% for pending in pendentes %}
-                                    {% if pending.status == 'pendente' %}
-                                    <tr>
-                                        <td data-label="Item">
-                                            <div class="td-ambiente">
-                                                <div class="icone-history" style="background: #fef3c7;">
-                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
-                                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                                                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                                                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                <button
+                                                    onclick="resetarSenhaPadrao('{{ usuario.id }}')"
+                                                    class="btn-table-action primary btn-reset"
+                                                >
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+                                                        <path d="M21 3v5h-5"/>
                                                     </svg>
-                                                </div>
-                                                <div class="td-info">
-                                                    <h3>Ambiente</h3>
-                                                    <p>ID: {{ pending.ambiente_id }}</p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td data-label="Finalidade" class="td-localizacao">
-                                            {{ pending.finalidade }}
-                                        </td>
-                                        <td data-label="Data/Hora">
-                                            <div class="td-horario">
-                                                📅 {{ pending.data }}<br>
-                                                ⏰ {{ pending.hora_inicio }} - {{ pending.hora_fim }}
-                                            </div>
-                                        </td>
-                                        <td data-label="Status">
-                                            <span class="status-badge pending">{{ pending.status }}</span>
-                                        </td>
-                                        <td data-label="Ações">
-                                            <div class="td-acoes">
-                                                <button class="btn-table-action primary" 
-                                                    onclick="atualizarStatusAmbiente('{{ pending.pendente_id }}', 'Confirmado')"
-                                                    style="background: #d1fae5; color: #065f46;">
-                                                    ✓ Aprovar
-                                                </button>
-                                                <button class="btn-table-action secondary" 
-                                                    onclick="atualizarStatusAmbiente('{{ pending.pendente_id }}', 'Rejeitado')"
-                                                    style="background: #fee2e2; color: #991b1b;">
-                                                    ✗ Rejeitar
+                                                    Resetar Senha
                                                 </button>
                                             </div>
                                         </td>
                                     </tr>
-                                    {% endif %}
-                                    {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
 
-                                    <!-- Pendentes de Equipamentos -->
-                                    {% for pending in pendentes_equipamentos %}
+                        <div class="usuarios-mobile-grouped">
+                            {% for usuario in usuarios %}
+                                <div class="usuario-card-mobile">
+
+                                    <div class="usuario-card-header">
+                                        <div class="usuario-card-title">
+                                            <img
+                                                src="{{ usuario.image if usuario.image else '/static/assets/foto-perfil.png' }}"
+                                                class="usuario-card-avatar"
+                                                alt="Foto de {{ usuario.name }}"
+                                            >
+
+                                            <div>
+                                                <h4>{{ usuario.name }}</h4>
+                                                <span class="usuario-card-role">
+                                                    {{ 'Administrador' if usuario.role == 'admin' else 'Usuário' }}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div class="usuario-card-actions-icons">
+                                            <button
+                                                class="btn-acao editar"
+                                                title="Editar"
+                                                onclick="abrirEditarUsuarioADM('{{ usuario.id }}', '{{ usuario.image }}', '{{ usuario.name }}', '{{ usuario.email }}', '{{ usuario.cpf }}', '{{ usuario.rg }}', '{{ usuario.data_nascimento }}', '{{ usuario.telefone }}', '{{ usuario.endereco }}', '{{ usuario.departamento }}', '{{ usuario.funcao }}', '{{ usuario.role }}', '{{ usuario.status }}')"
+                                            >
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                </svg>
+                                            </button>
+
+                                            <button
+                                                class="btn-acao excluir"
+                                                title="Excluir"
+                                                onclick="deletarUsuario('{{ usuario.id }}')"
+                                            >
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="usuario-card-divider"></div>
+
+                                    <div class="usuario-card-info">
+                                        <span>E-mail: {{ usuario.email }}</span>
+                                        <span>CPF: {{ usuario.cpf }}</span>
+                                        <span>Data de Nascimento: {{ usuario.data_nascimento }}</span>
+                                        <span>Departamento: {{ usuario.departamento }}</span>
+                                    </div>
+
+                                    {% if usuario.status == 'ativo' %}
+                                        <span class="status-badge approved">Ativo</span>
+                                    {% elif usuario.status == 'inativo' %}
+                                        <span class="status-badge cancelled">Inativo</span>
+                                    {% else %}
+                                        <span class="status-badge pending">{{ usuario.status }}</span>
+                                    {% endif %}
+
+                                    <button
+                                        class="usuario-card-btn"
+                                        onclick="resetarSenhaPadrao('{{ usuario.id }}')"
+                                    >
+                                        Resetar Senha
+                                    </button>
+
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                    </section>
+                </div>
+
+                <!-- ABA: PENDENTES -->
+                <div class="tab-content" id="tab-pendente" role="tabpanel">
+                    <section class="section-pendentes">
+
+                        <div class="section-header">
+                            <div class="section-title">
+                                <div>
+                                    <h2>Solicitações Pendentes</h2>
+                                    <p>Aprove ou rejeite as reservas de ambientes e equipamentos.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <table class="table-ambientes">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Solicitante</th>
+                                    <th>Finalidade</th>
+                                    <th>Data/Hora</th>
+                                    <th>Status</th>
+                                    <th class="th-acoes">Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for pending in pendentes %}
                                     {% if pending.status == 'pendente' %}
-                                    <tr>
-                                        <td data-label="Item">
-                                            <div class="td-ambiente">
-                                                <div class="icone-history" style="background: #fef3c7;">
-                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
-                                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                                                    </svg>
+                                        <tr>
+                                            <td data-label="Item">
+                                                <div class="td-pendentes">
+                                                    <div class="icone-history">
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                        </svg>
+                                                    </div>
+
+                                                    <div class="td-info">
+                                                        <h3>{{ pending.ambiente_nome }}</h3>
+                                                        <p>Ambiente</p>
+                                                    </div>
                                                 </div>
-                                                <div class="td-info">
-                                                    <h3>Equipamento</h3>
-                                                    <p>ID: {{ pending.equipamento_id }}</p>
+                                            </td>
+
+                                            <td data-label="Solicitante" class="td-localizacao">
+                                                {{ pending.usuario_nome }}
+                                            </td>
+
+                                            <td data-label="Finalidade" class="td-localizacao">
+                                                {{ pending.finalidade }}
+                                            </td>
+
+                                            <td data-label="Data/Hora">
+                                                <div class="td-horario">
+                                                    {{ pending.data }}<br>
+                                                    {{ pending.hora_inicio }} - {{ pending.hora_fim }}
                                                 </div>
-                                            </div>
-                                        </td>
-                                        <td data-label="Finalidade" class="td-localizacao">
-                                            {{ pending.finalidade }}
-                                        </td>
-                                        <td data-label="Data/Hora">
-                                            <div class="td-horario">
-                                                📅 {{ pending.data }}<br>
-                                                ⏰ {{ pending.hora_inicio }} - {{ pending.hora_fim }}
-                                            </div>
-                                        </td>
-                                        <td data-label="Status">
-                                            <span class="status-badge pending">{{ pending.status }}</span>
-                                        </td>
-                                        <td data-label="Ações">
-                                            <div class="td-acoes">
-                                                <button class="btn-table-action primary" 
-                                                    onclick="atualizarStatusEquipamento('{{ pending.pendente_id }}', 'Confirmado')"
-                                                    style="background: #d1fae5; color: #065f46;">
-                                                    ✓ Aprovar
-                                                </button>
-                                                <button class="btn-table-action secondary" 
-                                                    onclick="atualizarStatusEquipamento('{{ pending.pendente_id }}', 'Rejeitado')"
-                                                    style="background: #fee2e2; color: #991b1b;">
-                                                    ✗ Rejeitar
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
+                                            </td>
+
+                                            <td data-label="Status">
+                                                <span class="status-badge pending">{{ pending.status }}</span>
+                                            </td>
+
+                                            <td data-label="Ações">
+                                                <div class="td-acoes">
+                                                    <button
+                                                        class="btn-table-action primary approve"
+                                                        onclick="atualizarStatusAmbiente('{{ pending.pendente_id }}', 'Confirmado')"
+                                                    >
+                                                        Aprovar
+                                                    </button>
+
+                                                    <button
+                                                        class="btn-table-action secondary reject"
+                                                        onclick="atualizarStatusAmbiente('{{ pending.pendente_id }}', 'Rejeitado')"
+                                                    >
+                                                        Rejeitar
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
                                     {% endif %}
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </section>
-                    </div>
+                                {% endfor %}
 
-                    <!-- ========== ABA: AMBIENTES ========== -->
-                    <div class="tab-content" id="tab-ambientes">
-                        <section class="section">
-                            <div class="section-header">
-                                <h2>Ambientes </h2>
-                                <button class="btn-adicionar" onclick="abrirModalAmbiente()">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    </svg>
-                                    Novo Ambiente
-                                </button>
+                                {% for pending in pendentes_equipamentos %}
+                                    {% if pending.status == 'pendente' %}
+                                        <tr>
+                                            <td data-label="Item">
+                                                <div class="td-pendentes">
+                                                    <div class="icone-history">
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                                                        </svg>
+                                                    </div>
+
+                                                    <div class="td-info">
+                                                        <h3>{{ pending.equipamento_nome }}</h3>
+                                                        <p>Equipamento</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td data-label="Solicitante" class="td-localizacao">
+                                                {{ pending.usuario_nome }}
+                                            </td>
+
+                                            <td data-label="Finalidade" class="td-localizacao">
+                                                {{ pending.finalidade }}
+                                            </td>
+
+                                            <td data-label="Data/Hora">
+                                                <div class="td-horario">
+                                                    {{ pending.data }}<br>
+                                                    {{ pending.hora_inicio }} - {{ pending.hora_fim }}
+                                                </div>
+                                            </td>
+
+                                            <td data-label="Status">
+                                                <span class="status-badge pending">{{ pending.status }}</span>
+                                            </td>
+
+                                            <td data-label="Ações">
+                                                <div class="td-acoes">
+                                                    <button
+                                                        class="btn-table-action primary approve"
+                                                        onclick="atualizarStatusEquipamento('{{ pending.pendente_id }}', 'Confirmado')"
+                                                    >
+                                                        Aprovar
+                                                    </button>
+
+                                                    <button
+                                                        class="btn-table-action secondary reject"
+                                                        onclick="atualizarStatusEquipamento('{{ pending.pendente_id }}', 'Rejeitado')"
+                                                    >
+                                                        Rejeitar
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                        <div class="pendentes-mobile-grouped">
+                            {% for data_val, label_data, label_dia_semana, itens_do_dia in grupos_pendentes %}
+                                <div class="historico-data-group">
+
+                                    <div class="historico-data-header">
+                                        <h3>{{ label_data }}</h3>
+                                        <span>{{ label_dia_semana }}</span>
+                                    </div>
+
+                                    {% for item in itens_do_dia %}
+                                        <div class="historico-card-mobile border-pending">
+
+                                            <div class="historico-card-mobile-top">
+                                                <h4>{{ item.titulo }}</h4>
+                                                <span class="status-badge pending">{{ item.status }}</span>
+                                            </div>
+
+                                            <div class="historico-card-mobile-info">
+                                                {% if item.solicitante %}
+                                                    <span>Solicitante: {{ item.solicitante }}</span>
+                                                {% endif %}
+
+                                                {% if item.local %}
+                                                    <span>Finalidade: {{ item.local }}</span>
+                                                {% endif %}
+
+                                                <span>
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                                    </svg>
+                                                    {{ item.hora_inicio[:5] }} - {{ item.hora_fim[:5] }}
+                                                </span>
+                                            </div>
+
+                                            <div class="pendentes-mobile-acoes">
+                                                {% if item.tipo_origem == 'ambiente' %}
+                                                    <button
+                                                        class="btn-table-action primary approve"
+                                                        onclick="atualizarStatusAmbiente('{{ item.id }}', 'Confirmado')"
+                                                    >
+                                                        Aprovar
+                                                    </button>
+
+                                                    <button
+                                                        class="btn-table-action secondary reject"
+                                                        onclick="atualizarStatusAmbiente('{{ item.id }}', 'Rejeitado')"
+                                                    >
+                                                        Rejeitar
+                                                    </button>
+                                                {% else %}
+                                                    <button
+                                                        class="btn-table-action primary approve"
+                                                        onclick="atualizarStatusEquipamento('{{ item.id }}', 'Confirmado')"
+                                                    >
+                                                        Aprovar
+                                                    </button>
+
+                                                    <button
+                                                        class="btn-table-action secondary reject"
+                                                        onclick="atualizarStatusEquipamento('{{ item.id }}', 'Rejeitado')"
+                                                    >
+                                                        Rejeitar
+                                                    </button>
+                                                {% endif %}
+                                            </div>
+
+                                        </div>
+                                    {% endfor %}
+
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                    </section>
+                </div>
+
+                <!-- ABA: AMBIENTES -->
+                <div class="tab-content" id="tab-ambientes" role="tabpanel">
+                    <section class="section">
+
+                        <div class="section-header">
+                            <div class="section-title">
+                                <div>
+                                    <h2>Gerenciar Ambientes</h2>
+                                    <p>Cadastre, edite e acompanhe a disponibilidade dos ambientes.</p>
+                                </div>
                             </div>
 
-                            <table class="table-ambientes">
-                                <thead>
-                                    <tr>
-                                        <th>Ambiente</th>
-                                        <th>Localização</th>
-                                        <th>Capacidade</th>
-                                        <th>Recursos</th>
-                                        <th>Status</th>
-                                        <th style="text-align: right;">Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for space in ambientes %}
-                                    <tr class="card"  data-ambiente-id="{{ space.id }}"
-                             data-ambiente-nome="{{ space.name }}"
-                             data-ambiente-descricao="{{ space.descricao or '' }}"
-                            data-ambiente-capacidade="{{ space.capacidade or '' }}"
-                             data-ambiente-localizacao="{{ space.localizacao or '' }}"
-                             data-ambiente-area="{{ space.area or '' }}"
-                             data-ambiente-status="{{ space.status }}"
-                             data-ambiente-recursos="{{ space.recursos|join('|') if space.recursos else '' }}">
-                                        
-    <td data-label="Ambiente">
-        <div class="td-ambiente">
-            <img src="{{ space.image }}" class="ambiente-imagem" alt="{{ space.name }}">
-            <div class="td-info">
-                <h3 class="ambiente-nome">{{ space.name }}</h3>
-                <p class="ambiente-descricao">{{ space.descricao }}</p>
-            </div>
-        </div>
-    </td>
-    
-    <!-- LOCALIZAÇÃO -->
-    <td data-label="Localização" class="ambiente-localizacao">
-        {{ space.localizacao }}
-    </td>
-    
-    <!-- CAPACIDADE -->
-    <td data-label="Capacidade" class="ambiente-capacidade">
-                                            👥 {{ space.capacidade }} pessoas
-    </td>
-                                        <td  class="td-recursos">
-        <div class="recursos">
-            <ul>
-                {% for recurso in space.recursos %}
-                <li>{{ recurso }}</li>
-                                        {%endfor%}
-                                                  
-            </ul>
-        </div>
-    </td>
-    
-    <!-- STATUS -->
-    <td data-label="Status" class="ambiente-status">
-        {% if space.status == 'Disponivel' or space.status == 'Disponível' %}
-        <span class="status-badge disponivel">Disponível</span>
-        {% elif space.status == 'Manutenção' or space.status == 'Manutencao' %}
-        <span class="status-badge manutencao">Manutenção</span>
-        {% else %}
-        <span class="status-badge indisponivel">Indisponível</span>
-        {% endif %}
-    </td>
-    
-    <!-- AÇÕES -->
-    <td data-label="Ações">
-        <div class="td-acoes">
-                                                <button class="btn-acao" title="Ver Detalhes" onclick="abrirModalDetalhesAmbiente(this)" data-ambiente='{{ space|tojson }}'>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-            </button>
-            
-            <!-- EDITAR -->
-            <button class="btn-acao editar" title="Editar" onclick="abrirModalEditar(this)" data-ambiente='{{ space|tojson }}'>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                </svg>
-            </button>
-            
-            <!-- EXCLUIR -->
-            <button class="btn-acao excluir" title="Excluir" onclick="excluirAmbiente('{{ space.id }}')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                </svg>
-            </button>
-            
-            <!-- RESERVAR -->
-            <button class="btn-table-action primary" onclick="abrirModalAgendamento('{{ space.id }}', '{{ space.name }}')">
-                Reservar
-            </button>
-        </div>
-    </td>
-</tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </section>
-                    </div>
+                            <button class="btn-adicionar" onclick="abrirModalAmbiente()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                                Novo Ambiente
+                            </button>
+                        </div>
 
-                    <!-- ========== ABA: EQUIPAMENTOS ========== -->
-                    <div class="tab-content" id="tab-equipamentos">
-                        <section class="section">
-                            <div class="section-header">
-                                <h2>Equipamentos </h2>
-                                <button class="btn-adicionar" onclick="abrirModalEquipamento()">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    </svg>
-                                    Novo Equipamento
-                                </button>
-                            </div>
+                        <table class="table-ambientes">
+                            <thead>
+                                <tr>
+                                    <th>Ambiente</th>
+                                    <th>Localização</th>
+                                    <th>Capacidade</th>
+                                    <th>Recursos</th>
+                                    <th>Status</th>
+                                    <th class="th-acoes">Ações</th>
+                                </tr>
+                            </thead>
 
-                            <table class="table-equipamentos">
-                                <thead>
-                                    <tr>
-                                        <th>Equipamento</th>
-                                        <th>Categoria</th>
-                                        <th>Modelo</th>
-                                        <th>Quantidade</th>
-                                        <th>Condição</th>
-                                        <th>Status</th>
-                                        <th>Especificações</th>
-                                        <th style="text-align: right;">Ações</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for equipamento in equipamentos %}
-                                    <tr class="card">
-                                        <td data-label="Equipamento">
-                                            <div class="td-equipamento">
-                                                <img src="{{ equipamento.image }}" class="equipamentos-imagem" alt="{{ equipamento.name }}">
+                            <tbody>
+                                {% for space in ambientes %}
+                                    <tr
+                                        class="card"
+                                        data-ambiente-id="{{ space.id }}"
+                                        data-ambiente-nome="{{ space.name }}"
+                                        data-ambiente-descricao="{{ space.descricao or '' }}"
+                                        data-ambiente-capacidade="{{ space.capacidade or '' }}"
+                                        data-ambiente-localizacao="{{ space.localizacao or '' }}"
+                                        data-ambiente-area="{{ space.area or '' }}"
+                                        data-ambiente-status="{{ space.status }}"
+                                        data-ambiente-recursos="{{ space.recursos|join('|') if space.recursos else '' }}"
+                                    >
+                                        <td data-label="Ambiente">
+                                            <div class="td-ambiente">
+                                                <img src="{{ space.image }}" class="ambiente-imagem" alt="{{ space.name }}">
+
                                                 <div class="td-info">
-                                                    <h3 class="equipamento-nome">{{ equipamento.name }}</h3>
-                                                    <span class="equipamento-descricao">{{ equipamento.descricao }}</span>
-                                                     <span class="equipamento-marca" style="display: none;">{{ equipamento.marca }}</span>
+                                                    <h3 class="ambiente-nome">{{ space.name }}</h3>
+                                                    <p class="ambiente-descricao">{{ space.descricao|truncate(50) }}</p>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td data-label="Categoria">
-                                            <span class="equipamento-categoria">{{ equipamento.categoria }}</span>
+
+                                        <td data-label="Localização" class="ambiente-localizacao">
+                                            {{ space.localizacao }}
                                         </td>
-                                        <td data-label="Modelo" class="equipamento-modelo">
-                                            {{ equipamento.modelo }}
+
+                                        <td data-label="Capacidade" class="ambiente-capacidade">
+                                            {{ space.capacidade }} pessoas
                                         </td>
-                                        <td data-label="Quantidade" class="equipamento-quantidade">
-                                            {{ equipamento.quantidade_disponivel }}
+
+                                        <td data-label="Recursos" class="td-recursos">
+                                            <div class="recursos">
+                                                <ul>
+                                                    {% for recurso in space.recursos[:3] %}
+                                                        <li>{{ recurso }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
                                         </td>
-                                        <td data-label="Condição" class="equipamento-condicao">
-                                            {{ equipamento.condicao }}
-                                        </td>
-                                        
-                                        <td data-label="Status" class="equipamento-status">
-                                            {% if equipamento.quantidade_disponivel > 0 and equipamento.status == 'Disponivel' %}
-                                            <button >Disponivel</button>
+
+                                        <td data-label="Status" class="ambiente-status">
+                                            {% if space.status == 'Disponivel' or space.status == 'Disponível' %}
+                                                <span class="status-badge disponivel">Disponível</span>
+                                            {% elif space.status == 'Manutenção' or space.status == 'Manutencao' %}
+                                                <span class="status-badge manutencao">Manutenção</span>
                                             {% else %}
-                                            <button disabled>Indisponível</button>
+                                                <span class="status-badge indisponivel">Indisponível</span>
                                             {% endif %}
                                         </td>
-                                        <td data-label="specifications" class="recursos-equip">
-                                             <ul>
-            {% for recurso in equipamento.especificacoes %}
-              <li>{{ recurso }}</li>
-            {% endfor %}
-          </ul>
-                                        </td>
-                                        
+
                                         <td data-label="Ações">
                                             <div class="td-acoes">
-                                                <button class="btn-acao" title="Ver Detalhes"
-                                                    onclick="abrirModalDetalhesEquipamento(this)"
-                                                    data-equipamento='{{ equipamento|tojson }}'>
+
+                                                <button
+                                                    class="btn-acao"
+                                                    title="Ver Detalhes"
+                                                    onclick="abrirModalDetalhesAmbiente(this)"
+                                                    data-ambiente='{{ space|tojson }}'
+                                                >
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                                         <circle cx="12" cy="12" r="3"></circle>
                                                     </svg>
                                                 </button>
-                                                <button class="btn-acao editar" title="Editar"
-                                                    onclick="abrirModalEditarEquipamento(this)"
-                                                    data-equipamento='{{ equipamento|tojson }}'>
+
+                                                <button
+                                                    class="btn-acao editar"
+                                                    title="Editar"
+                                                    onclick="abrirModalEditar(this)"
+                                                    data-ambiente='{{ space|tojson }}'
+                                                >
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                                                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                                                     </svg>
                                                 </button>
-                                                <button class="btn-acao excluir" title="Excluir" onclick="excluirEquipamento('{{ equipamento.id }}')">
+
+                                                <button
+                                                    class="btn-acao excluir"
+                                                    title="Excluir"
+                                                    onclick="excluirAmbiente('{{ space.id }}')"
+                                                >
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                         <polyline points="3 6 5 6 21 6"></polyline>
                                                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                                     </svg>
                                                 </button>
-                                                {% if equipamento.quantidade_disponivel > 0 %}
-                                                <button class="btn-table-action primary"
-                                                    onclick="abrirModalAgendamentoEquipamento('{{ equipamento.id }}', '{{ equipamento.name }}')">
+
+                                                <button
+                                                    class="btn-table-action primary"
+                                                    onclick="abrirModalAgendamento('{{ space.id }}', '{{ space.name }}')"
+                                                >
                                                     Reservar
                                                 </button>
-                                                {% else %}
-                                                <button class="btn-table-action secondary" disabled>
-                                                    Sem estoque
-                                                </button>
-                                                {% endif %}
+
                                             </div>
                                         </td>
                                     </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </section>
-                    </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
 
-                                     <!-- ========== ABA: EVENTOS ========== -->
-                    <div class="tab-content" id="tab-eventos">
-                        <section class="section">
-                            <div class="section-header">
-                                <h2>Eventos Próximos</h2>
-                                <button class="btn-adicionar" onclick="abrirModal()">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    </svg>
-                                    Novo Evento
-                                </button>
+                    </section>
+                </div>
+
+                <!-- ABA: EQUIPAMENTOS -->
+                <div class="tab-content" id="tab-equipamentos" role="tabpanel">
+                    <section class="section">
+
+                        <div class="section-header">
+                            <div class="section-title">
+                                <div>
+                                    <h2>Gerenciar Equipamentos</h2>
+                                    <p>Controle o estoque, a condição e a disponibilidade dos equipamentos.</p>
+                                </div>
                             </div>
 
-                            <table class="table-eventos" >
-                                <thead>
-                                    <tr>
-                                        <th>Evento</th>
-                                        <th>Data/Hora</th>
-                                        <th>Localização</th>
-                                        <th>Instrutor</th>
-                                        <th>Participantes</th>
-                                        <th>Status</th>
-                                        <th style="text-align: right;">Ações</th>
+                            <button class="btn-adicionar" onclick="abrirModalEquipamento()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                                Novo Equipamento
+                            </button>
+                        </div>
+
+                        <table class="table-equipamentos">
+                            <thead>
+                                <tr>
+                                    <th>Equipamento</th>
+                                    <th>Categoria</th>
+                                    <th>Modelo</th>
+                                    <th>Quantidade</th>
+                                    <th>Condição</th>
+                                    <th>Status</th>
+                                    <th>Especificações</th>
+                                    <th class="th-acoes">Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for equipamento in equipamentos %}
+                                    <tr class="card">
+                                        <td data-label="Equipamento">
+                                            <div class="td-equipamento">
+                                                <img src="{{ equipamento.image }}" class="equipamentos-imagem" alt="{{ equipamento.name }}">
+
+                                                <div class="td-info">
+                                                    <h3 class="equipamento-nome">{{ equipamento.name }}</h3>
+                                                    <span class="equipamento-descricao">{{ equipamento.descricao|truncate(50) }}</span>
+                                                    <span class="equipamento-marca" style="display: none;">{{ equipamento.marca }}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td data-label="Categoria">
+                                            <span class="equipamento-categoria">{{ equipamento.categoria }}</span>
+                                        </td>
+
+                                        <td data-label="Modelo" class="equipamento-modelo">
+                                            {{ equipamento.modelo }}
+                                        </td>
+
+                                        <td data-label="Quantidade" class="equipamento-quantidade">
+                                            {{ equipamento.quantidade_disponivel }}
+                                        </td>
+
+                                        <td data-label="Condição" class="equipamento-condicao">
+                                            {{ equipamento.condicao }}
+                                        </td>
+
+                                        <td data-label="Status" class="equipamento-status">
+                                            {% if equipamento.quantidade_disponivel > 0 and equipamento.status == 'Disponivel' %}
+                                                <button>Disponivel</button>
+                                            {% else %}
+                                                <button disabled>Indisponível</button>
+                                            {% endif %}
+                                        </td>
+
+                                        <td data-label="Especificações" class="recursos-equip">
+                                            <ul>
+                                                {% for recurso in equipamento.especificacoes[:3] %}
+                                                    <li>{{ recurso }}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        </td>
+
+                                        <td data-label="Ações">
+                                            <div class="td-acoes">
+
+                                                <button
+                                                    class="btn-acao"
+                                                    title="Ver Detalhes"
+                                                    onclick="abrirModalDetalhesEquipamento(this)"
+                                                    data-equipamento='{{ equipamento|tojson }}'
+                                                >
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                        <circle cx="12" cy="12" r="3"></circle>
+                                                    </svg>
+                                                </button>
+
+                                                <button
+                                                    class="btn-acao editar"
+                                                    title="Editar"
+                                                    onclick="abrirModalEditarEquipamento(this)"
+                                                    data-equipamento='{{ equipamento|tojson }}'
+                                                >
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                    </svg>
+                                                </button>
+
+                                                <button
+                                                    class="btn-acao excluir"
+                                                    title="Excluir"
+                                                    onclick="excluirEquipamento('{{ equipamento.id }}')"
+                                                >
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                    </svg>
+                                                </button>
+
+                                                {% if equipamento.quantidade_disponivel > 0 %}
+                                                    <button
+                                                        class="btn-table-action primary"
+                                                        onclick="abrirModalAgendamentoEquipamento('{{ equipamento.id }}', '{{ equipamento.name }}')"
+                                                    >
+                                                        Reservar
+                                                    </button>
+                                                {% else %}
+                                                    <button class="btn-table-action secondary" disabled>
+                                                        Sem estoque
+                                                    </button>
+                                                {% endif %}
+
+                                            </div>
+                                        </td>
                                     </tr>
-                                </thead>
-                                <tbody >
-                                    {% for event in evento %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                    </section>
+                </div>
+
+                <!-- ABA: EVENTOS -->
+                <div class="tab-content" id="tab-eventos" role="tabpanel">
+                    <section class="section">
+
+                        <div class="section-header">
+                            <div class="section-title">
+                                <div>
+                                    <h2>Gerenciar Eventos</h2>
+                                    <p>Acompanhe datas, inscrições e a situação de cada evento.</p>
+                                </div>
+                            </div>
+
+                            <button class="btn-adicionar" onclick="abrirModal()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                                Novo Evento
+                            </button>
+                        </div>
+
+                        <table class="table-eventos">
+                            <thead>
+                                <tr>
+                                    <th>Evento</th>
+                                    <th>Data/Hora</th>
+                                    <th>Localização</th>
+                                    <th>Instrutor</th>
+                                    <th>Participantes</th>
+                                    <th>Situação</th>
+                                    <th>Status</th>
+                                    <th class="th-acoes">Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for event in evento %}
                                     <tr class="event-card" data-event-id="{{ event.id }}" data-inscrito="{{ 'true' if event.inscrito else 'false' }}">
-                                        <!-- Coluna invisível com todos os dados para o modal -->
-                                        <td  style="display: none;">
+
+                                        <td style="display: none;">
                                             <img src="{{ event.image }}" class="eventos-imagem" alt="{{ event.titulo }}">
                                             <span class="event-titulo">{{ event.titulo }}</span>
                                             <span class="event-data">{{ event.data_evento }}</span>
@@ -539,8 +1032,7 @@
                                             <span class="event-capacidade" data-participantes="{{ event.participantes }}" data-capacidade="{{ event.capacidade }}"></span>
                                         </td>
 
-                                        <!-- Conteúdo visível -->
-                                        <td data-label="Evento" >
+                                        <td data-label="Evento">
                                             <div class="td-evento">
                                                 <div class="td-info">
                                                     <h3>{{ event.titulo }}</h3>
@@ -548,181 +1040,454 @@
                                                 </div>
                                             </div>
                                         </td>
+
                                         <td data-label="Data/Hora">
                                             <div class="td-horario">
-                                                📅 {{ event.data_evento }}<br>
-                                                ⏰ {{ event.hora_evento }}
+                                                {{ event.data_evento }}<br>
+                                                {{ event.hora_evento }}
                                             </div>
                                         </td>
+
                                         <td data-label="Localização" class="td-localizacao">
-                                            📍 {{ event.localizacao }}
+                                            {{ event.localizacao }}
                                         </td>
+
                                         <td data-label="Instrutor" class="td-localizacao">
                                             {{ event.instrutor }}
                                         </td>
+
                                         <td data-label="Participantes" class="td-capacidade">
-                                            👥 {{ event.participantes }}/{{ event.capacidade }}
+                                            {{ event.participantes }}/{{ event.capacidade }}
                                         </td>
-                                        <td data-label="Status" >
-                                            {% if event.inscrito %}
-                                            <span class="status-badge approved">Inscrito</span>
-                                            {% elif event.participantes >= event.capacidade %}
-                                            <span class="status-badge cancelled">Lotado</span>
+
+                                        <td data-label="Situação">
+                                            {% if event.status == 'Concluido' %}
+                                                <span class="status-badge concluded">Concluído</span>
                                             {% else %}
-                                            <span class="status-badge disponivel">Disponível</span>
+                                                <span class="status-badge disponivel">Ativo</span>
                                             {% endif %}
                                         </td>
+
+                                        <td data-label="Status">
+                                            {% if event.inscrito %}
+                                                <span class="status-badge active">Inscrito</span>
+                                            {% elif event.participantes >= event.capacidade %}
+                                                <span class="status-badge cancelled">Lotado</span>
+                                            {% else %}
+                                                <span class="status-badge disponivel">Disponível</span>
+                                            {% endif %}
+                                        </td>
+
                                         <td data-label="Ações">
                                             <div class="td-acoes">
+
                                                 <button class="btn-acao" title="Ver Detalhes" onclick="abrirModalDetalhes(this)">
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                                         <circle cx="12" cy="12" r="3"></circle>
                                                     </svg>
                                                 </button>
-                                                <button class="btn-acao excluir" title="Excluir" onclick="deletarAgendamento('{{ event.id }}')">
+
+                                                <button
+                                                    class="btn-acao editar"
+                                                    title="Editar"
+                                                    onclick="abrirModalEditarEvento(this)"
+                                                    data-evento='{{ event|tojson }}'
+                                                >
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                    </svg>
+                                                </button>
+
+                                                <button
+                                                    class="btn-acao excluir"
+                                                    title="Excluir"
+                                                    onclick="deletarAgendamento('{{ event.id }}')"
+                                                >
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                         <polyline points="3 6 5 6 21 6"></polyline>
                                                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                                     </svg>
                                                 </button>
-                                                {% if event.inscrito %}
-                                                <button class="btn-table-action secondary" disabled>
-                                                    Inscrito
-                                                </button>
+
+                                                {% if event.status == 'Concluido' %}
+                                                    <button class="btn-table-action secondary" disabled>
+                                                        Concluído
+                                                    </button>
+                                                {% elif event.inscrito %}
+                                                    <button class="btn-table-action secondary" disabled>
+                                                        Inscrito
+                                                    </button>
                                                 {% elif event.participantes >= event.capacidade %}
-                                                <button class="btn-table-action secondary" disabled>
-                                                    Lotado
-                                                </button>
+                                                    <button class="btn-table-action secondary" disabled>
+                                                        Lotado
+                                                    </button>
                                                 {% else %}
-                                                <button class="btn-table-action primary" onclick="inscreverEvento('{{ event.id }}')">
-                                                    Inscrever-se
-                                                </button>
+                                                    <button class="btn-table-action primary" onclick="inscreverEvento('{{ event.id }}')">
+                                                        Inscrever-se
+                                                    </button>
                                                 {% endif %}
+
                                             </div>
                                         </td>
                                     </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </section>
-                    </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
 
-                    <!-- ========== ABA: HISTÓRICO ========== -->
-                    <div class="tab-content" id="tab-historico">
-                        <section class="section">
-                            <div class="section-header-historico">
-                                <h2>Histórico de Agendamentos</h2>
-                            </div>
+                        <div class="eventos-mobile-grouped">
+                            {% for data_val, label_data, label_dia_semana, itens_do_dia in grupos_eventos %}
+                                <div class="historico-data-group">
 
-                            <table class="table-historico">
-                                <thead>
-                                    <tr>
-                                        <th>Nome</th>
-                                        <th>Horário</th>
-                                        <th>Tipo</th>
-                                        <th>Status</th>
-                                        <th>Data</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for history in historico %}
-                                    {% if history.user_id == id_logado %}
-                                    <tr>
-                                        <td>
-                                            <div class="td-nome">
-                                                <div class="icone-history">
-                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                                                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                                                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                                    <div class="historico-data-header">
+                                        <h3>{{ label_data }}</h3>
+                                        <span>{{ label_dia_semana }}</span>
+                                    </div>
+
+                                    {% for event in itens_do_dia %}
+                                        {% set badge_class = 'inscrito' if event.inscrito else 'lotado' if event.participantes >= event.capacidade else 'disponivel' %}
+
+                                        <div
+                                            class="evento-card-mobile event-card border-{{ badge_class }}"
+                                            data-event-id="{{ event.id }}"
+                                            data-inscrito="{{ 'true' if event.inscrito else 'false' }}"
+                                        >
+
+                                            <div style="display: none;">
+                                                <img src="{{ event.image }}" class="eventos-imagem" alt="{{ event.titulo }}">
+                                                <span class="event-titulo">{{ event.titulo }}</span>
+                                                <span class="event-data">{{ event.data_evento }}</span>
+                                                <span class="event-hora">{{ event.hora_evento }}</span>
+                                                <span class="event-local">{{ event.localizacao }}</span>
+                                                <span class="event-desc">{{ event.descricao }}</span>
+                                                <span class="event-instrutor">{{ event.instrutor }}</span>
+                                                <span class="event-ambiente">{{ event.ambiente_nome }}</span>
+                                                <span class="event-capacidade" data-participantes="{{ event.participantes }}" data-capacidade="{{ event.capacidade }}"></span>
+                                            </div>
+
+                                            <div class="evento-card-mobile-top">
+                                                <h4>{{ event.titulo }}</h4>
+                                            </div>
+
+                                            <div class="evento-card-mobile-info">
+                                                {% if event.localizacao %}
+                                                    <span>{{ event.localizacao }}</span>
+                                                {% endif %}
+
+                                                {% if event.instrutor %}
+                                                    <span>{{ event.instrutor }} · {{ event.participantes }}/{{ event.capacidade }}</span>
+                                                {% endif %}
+
+                                                <span>
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                        <polyline points="12 6 12 12 16 14"></polyline>
                                                     </svg>
-                                                </div>
-                                                <div class="nome-info">
-                                                    <h3>{{ history.name }}</h3>
-                                                    <span>{{ history.purpose }}</span>
-                                                </div>
+                                                    {{ event.hora_evento }}
+                                                </span>
                                             </div>
-                                        </td>
-                                        <td class="td-horario">
-                                            {{ history.start_time }} - {{ history.end_time }}
-                                        </td>
-                                        <td>
-                                            <span class="tipo-badge">{{ history.type }}</span>
-                                        </td>
-                                        <td>
-                                            {% if history.status == 'Concluido' %}
-                                            <span class="status-badge approved">{{ history.status }}</span>
-                                            {% elif history.status == 'Confirmado'  %}
-                                            <span class="status-badge pending">{{ history.status }}</span>
-                                            {% elif history.status == 'Cancelado' %}
-                                            <span class="status-badge cancelled">{{ history.status }}</span>
-                                            {% else %}
-                                            <span class="status-badge active">{{ history.status }}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td class="td-data">
-                                            {{ history.historico_date }}
-                                        </td>
-                                    </tr>
-                                    {% endif %}
-                                    {% endfor %}
 
-                                    {% for history in historico_equip %}
-                                    {% if history.user_id == id_logado %}
-                                    <tr>
-                                        <td>
-                                            <div class="td-nome">
-                                                <div class="icone-history">
-                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                                            <div class="evento-card-mobile-acoes">
+
+                                                <button class="btn-acao" title="Ver Detalhes" onclick="abrirModalDetalhes(this)">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                        <circle cx="12" cy="12" r="3"></circle>
                                                     </svg>
-                                                </div>
-                                                <div class="nome-info">
-                                                    <h3>{{ history.equipamento_nome }}</h3>
-                                                    <span>{{ history.finalidade }}</span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td class="td-horario">
-                                            {{ history.hora_inicio }} - {{ history.hora_fim }}
-                                        </td>
-                                        <td>
-                                            <span class="tipo-badge">Equipamento</span>
-                                        </td>
-                                        <td>
-                                            {% if history.status == 'Concluido'  %}
-                                            <span class="status-badge approved">{{ history.status }}</span>
-                                            {% elif history.status == 'Confirmado'  %}
-                                            <span class="status-badge pending">{{ history.status }}</span>
-                                            {% elif history.status == 'Cancelado' or history.status == 'Cancelled' %}
-                                            <span class="status-badge cancelled">{{ history.status }}</span>
-                                            {% else %}
-                                            <span class="status-badge active">{{ history.status }}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td class="td-data">
-                                            {{ history.data_equip }}
-                                        </td>
-                                    </tr>
-                                    {% endif %}
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </section>
-                    </div>
+                                                </button>
 
+                                                <button
+                                                    class="btn-acao editar"
+                                                    title="Editar"
+                                                    onclick="abrirModalEditarEvento(this)"
+                                                    data-evento='{{ event|tojson }}'
+                                                >
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                    </svg>
+                                                </button>
+
+                                                <button
+                                                    class="btn-acao excluir"
+                                                    title="Excluir"
+                                                    onclick="deletarAgendamento('{{ event.id }}')"
+                                                >
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                    </svg>
+                                                </button>
+
+                                                {% if event.status == 'Concluido' %}
+                                                    <button class="btn-table-action secondary" disabled>Concluído</button>
+                                                {% elif event.inscrito %}
+                                                    <button class="btn-table-action secondary" disabled>Inscrito</button>
+                                                {% elif event.participantes >= event.capacidade %}
+                                                    <button class="btn-table-action secondary" disabled>Lotado</button>
+                                                {% else %}
+                                                    <button class="btn-table-action primary" onclick="inscreverEvento('{{ event.id }}')">
+                                                        Inscrever-se
+                                                    </button>
+                                                {% endif %}
+
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                    </section>
                 </div>
-            </div>
-        </main>
 
+                <!-- ABA: HISTÓRICO -->
+                <div class="tab-content" id="tab-historico" role="tabpanel">
+                    <section class="section">
+
+                        <div class="section-header">
+                            <div class="section-title">
+                                <div>
+                                    <h2>Histórico Geral</h2>
+                                    <p>Consulte as reservas de ambientes e equipamentos já registradas.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <table class="table-historico">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Horário</th>
+                                    <th>Tipo</th>
+                                    <th>Status</th>
+                                    <th>Data</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for history in historico %}
+                                    {% if history.user_id == id_logado %}
+                                        <tr>
+                                            <td data-label="Nome">
+                                                <div class="td-nome">
+                                                    <div class="icone-history">
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                                                        </svg>
+                                                    </div>
+
+                                                    <div class="nome-info">
+                                                        <h3>{{ history.name }}</h3>
+                                                        <span>{{ history.purpose }}</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td data-label="Horário" class="td-horario">
+                                                {{ history.start_time }} - {{ history.end_time }}
+                                            </td>
+
+                                            <td data-label="Tipo">
+                                                <span class="tipo-badge">{{ history.type }}</span>
+                                            </td>
+
+                                            <td data-label="Status">
+                                                {% if history.status == 'Concluido' %}
+                                                    <span class="status-badge concluded">{{ history.status }}</span>
+                                                {% elif history.status == 'Confirmado' %}
+                                                    <span class="status-badge approved">{{ history.status }}</span>
+                                                {% elif history.status == 'Cancelado' %}
+                                                    <span class="status-badge cancelled">{{ history.status }}</span>
+                                                {% else %}
+                                                    <span class="status-badge active">{{ history.status }}</span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td data-label="Data" class="td-data">
+                                                {{ history.historico_date }}
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% for history in historico_equip %}
+                                    {% if history.user_id == id_logado %}
+                                        <tr>
+                                            <td data-label="Nome">
+                                                <div class="td-nome">
+                                                    <div class="icone-history">
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                                                        </svg>
+                                                    </div>
+
+                                                    <div class="nome-info">
+                                                        <h3>{{ history.equipamento_nome }}</h3>
+                                                        <span>{{ history.finalidade }}</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td data-label="Horário" class="td-horario">
+                                                {{ history.hora_inicio }} - {{ history.hora_fim }}
+                                            </td>
+
+                                            <td data-label="Tipo">
+                                                <span class="tipo-badge">Equipamento</span>
+                                            </td>
+
+                                            <td data-label="Status">
+                                                {% if history.status == 'Concluido' %}
+                                                    <span class="status-badge concluded">{{ history.status }}</span>
+                                                {% elif history.status == 'Confirmado' %}
+                                                    <span class="status-badge approved">{{ history.status }}</span>
+                                                {% elif history.status == 'Cancelado' or history.status == 'Cancelled' %}
+                                                    <span class="status-badge cancelled">{{ history.status }}</span>
+                                                {% else %}
+                                                    <span class="status-badge active">{{ history.status }}</span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td data-label="Data" class="td-data">
+                                                {{ history.data_equip }}
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                        <div class="historico-mobile-grouped">
+                            {% for data_val, label_data, label_dia_semana, itens_do_dia in grupos_historico %}
+                                <div class="historico-data-group">
+
+                                    <div class="historico-data-header">
+                                        <h3>{{ label_data }}</h3>
+                                        <span>{{ label_dia_semana }}</span>
+                                    </div>
+
+                                    {% for item in itens_do_dia %}
+                                        {% set badge_class = 'pending' if item.status == 'Pendente' else 'approved' if item.status == 'Confirmado' else 'concluded' if item.status == 'Concluido' else 'cancelled' if item.status == 'Cancelado' else 'active' %}
+
+                                        <div class="historico-card-mobile border-{{ badge_class }}">
+
+                                            <div class="historico-card-mobile-top">
+                                                <h4>{{ item.nome }}</h4>
+                                            </div>
+
+                                            <div class="historico-card-mobile-info">
+                                                {% if item.local %}
+                                                    <span>{{ item.local }}</span>
+                                                {% endif %}
+
+                                                <span>
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                                    </svg>
+                                                    {{ item.hora_inicio[:5] }} - {{ item.hora_fim[:5] }}
+                                                </span>
+                                            </div>
+
+                                            <span class="status-badge {{ badge_class }}">{{ item.status }}</span>
+
+                                        </div>
+                                    {% endfor %}
+
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                    </section>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de sucesso -->
+    <div class="success-modal-overlay" id="successModalOverlay">
+        <div class="success-modal">
+            <div class="success-modal-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+
+            <h3 class="success-modal-title" id="successModalTitle">Sucesso!</h3>
+            <p class="success-modal-text" id="successModalText"></p>
+
+            <button class="success-modal-btn" id="successModalDismiss">
+                Ok
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de erro -->
+    <div class="error-modal-overlay" id="errorModalOverlay">
+        <div class="error-modal">
+            <div class="error-modal-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </div>
+
+            <h3 class="error-modal-title" id="errorModalTitle">Erro!</h3>
+            <p class="error-modal-text" id="errorModalText"></p>
+
+            <button class="error-modal-btn" id="errorModalDismiss">
+                Ok
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de confirmação -->
+    <div id="modalConfirmacao" class="modal-confirmacao-overlay">
+        <div class="modal-confirmacao">
+
+            <div class="modal-confirmacao-icone">
+                <i class="fa-solid fa-circle-question"></i>
+            </div>
+
+            <h3 id="confirmacaoTitulo">Confirmar ação</h3>
+
+            <p id="confirmacaoMensagem">
+                Deseja realmente continuar?
+            </p>
+
+            <div class="modal-confirmacao-acoes">
+                <button
+                    type="button"
+                    id="confirmacaoCancelar"
+                    class="btn-confirmacao-cancelar"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="button"
+                    id="confirmacaoConfirmar"
+                    class="btn-confirmacao-confirmar"
+                >
+                    Confirmar
+                </button>
+            </div>
+
+        </div>
+    </div>
 
     <!-- Modais -->
     {% include 'modais/modal_evento_detalhes.html' %}
     {% include 'modais/agendamentos_eventos.html' %}
-    {% include 'modais/modal_usuario_config.html' %}
+    {% include 'modais/modal_edite_usuario_ADM.html' %}
     {% include 'modais/modal_cadastrar_usuario.html' %}
     {% include 'modais/modal_ambiente_detalhes.html' %}
     {% include 'modais/modal_ambiente_agendamento.html' %}
@@ -732,39 +1497,23 @@
     {% include 'modais/modal_equipamento_agendamento.html' %}
     {% include 'modais/modal_editar_equipamento.html' %}
     {% include 'modais/modal_cadastrar_equipamento.html' %}
+    {% include 'modais/modal_editar_evento.html' %}
 
-    <!-- Scripts -->
-    <script>
-        // Sistema de Navegação por Abas
-        function switchTab(tabName) {
-            // Remove active de todas as abas
-            document.querySelectorAll('.tab-item').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            
-            // Remove active de todos os conteúdos
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
-            });
-            
-            // Adiciona active na aba clicada
-            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
-            
-            // Adiciona active no conteúdo correspondente
-            document.getElementById(`tab-${tabName}`).classList.add('active');
+  
 
-            
-        }
-    </script>
-    
     <script src="/static/Javascript/detalhes_eventos.js"></script>
     <script src="/static/Javascript/eventos.js"></script>
     <script src="/static/Javascript/ambientes.js"></script>
     <script src="/static/Javascript/equipamentos.js"></script>
     <script src="/static/Javascript/editar_ambientes.js"></script>
     <script src="/static/Javascript/editar_euipamentos.js"></script>
-    <script src="/static/Javascript/config.js"></script>
     <script src="/static/Javascript/painelAdm.js"></script>
+    <script src="/static/Javascript/notifica.js"></script>
+    <script src="/static/Javascript/editar_usuario_ADM.js"></script>
+    <script src="/static/Javascript/editar_eventos.js"></script>
+    <script src="/static/Javascript/csrf.js"></script>
+    <script src="/static/Javascript/realizarLogout.js"></script>
 
 </body>
 </html>
+

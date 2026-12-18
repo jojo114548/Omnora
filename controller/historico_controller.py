@@ -1,111 +1,250 @@
+
 from flask import Blueprint, render_template, jsonify
-from flask_jwt_extended import ( get_jwt_identity, jwt_required,get_jwt)
+from flask_jwt_extended import (get_jwt_identity, jwt_required, get_jwt)
 from repository.historico_equipamento_repository import HistoricoEquipamentoRepository
 from service.historico_equipamento_service import HistoricoEquipamentoService
 from repository.historico_repository import HistoricoRepository
 from service.historico_service import HistoricoService
 from service.usuario_service import UsuarioService
+from flask import request, current_app
 
 
-# Cria o Blueprint para as rotas de histórico
 historico_bp = Blueprint("historico", __name__)
 
 
 @historico_bp.route('/historico')
 @jwt_required()
 def listar_historico():
-    """
-    Rota para exibir a página de histórico de agendamentos.
-    
-    """
     try:
-        # Atualizar status de agendamentos concluídos
-        # Atualiza o status dos agendamentos de ambientes que já foram concluídos
-        HistoricoService.atualizar_concluidos()
-        # Atualiza o status dos agendamentos de equipamentos que já foram concluídos
-        HistoricoEquipamentoService.atualizar_concluidos()
-        
-        # Obtém os dados completos do JWT (
         logado = get_jwt()
-        # Obtém o ID do usuário logado a partir do token JWT
         id_logado = get_jwt_identity()
-        # Busca todos os usuários cadastrados no sistema
-        usuarios = UsuarioService.listar()
-        
-        # Buscar históricos
-        # Busca o histórico completo de agendamentos de ambientes
-        historico = HistoricoRepository.listar_todos()
-        # Busca o histórico completo de agendamentos de equipamentos 
-        historico_equipamento = HistoricoEquipamentoRepository.listar()
 
-        
-        # Renderiza o template de histórico passando todos os dados necessários
-        return render_template('historico.html',
-            historico=historico,  # Histórico de agendamentos de ambientes
-            historico_equip=historico_equipamento,  # Histórico de agendamentos de equipamentos
-            id_logado=id_logado,  # ID do usuário logado
-            logado=logado,  # Dados completos do JWT (incluindo role)
-            usuarios=usuarios  # Lista de todos os usuários
-        ) 
+        HistoricoService.atualizar_concluidos()
+        HistoricoEquipamentoService.atualizar_concluidos()
 
-    # Tratamento de erros de validação (ValueError)
+        if logado.get("role") == "admin":
+            historico = HistoricoRepository.listar_todos()
+            historico_equipamento = HistoricoEquipamentoRepository.listar()
+            usuarios = UsuarioService.listar()
+        else:
+            historico = HistoricoRepository.listar_por_usuario(id_logado)
+            historico_equipamento = (
+                HistoricoEquipamentoRepository.listar_por_usuario(id_logado)
+            )
+            usuarios = []
+
+        grupos_historico = HistoricoService.agrupar_historico_por_data(
+            historico,
+            historico_equipamento,
+            id_logado
+        )
+
+        return render_template(
+            'historico.html',
+            historico=historico,
+            grupos_historico=grupos_historico,
+            historico_equip=historico_equipamento,
+            id_logado=id_logado,
+            logado=logado,
+            usuarios=usuarios
+        )
+
     except ValueError as e:
+        current_app.logger.warning(
+            "Erro de validação ao carregar histórico: %s", e
+        )
         return jsonify({"erro": str(e)}), 400
-    # Tratamento de erros genéricos
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+
+    except Exception:
+        current_app.logger.exception(
+            "Erro interno ao carregar a página de histórico."
+        )
+        return jsonify({
+            "erro": "Erro interno ao carregar o histórico."
+        }), 500
 
 
 @historico_bp.route('/historico/cancelar/<int:historico_id>', methods=['POST'])
 @jwt_required()
 def cancelar_historico(historico_id):
-    """
-    Rota para cancelar um agendamento de ambiente no histórico.
-    
-    """
     try:
-        # Obtém o ID do usuário logado a partir do token JWT
         user_id = get_jwt_identity()
 
-        # Chama o serviço para cancelar o agendamento de ambiente
-        # Passa o ID do histórico e o ID do usuário para verificação de permissão
         HistoricoService.cancelar_historico(historico_id, user_id)
 
-        # Retorna mensagem de sucesso com status 200 (OK)
         return jsonify({"mensagem": "Agendamento cancelado com sucesso"}), 200
-    
-    # Tratamento de erros de validação (ValueError) - ex: sem permissão, já cancelado
+
     except ValueError as e:
         return jsonify({"erro": str(e)}), 400
-    # Tratamento de erros genéricos
+
     except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+        return jsonify({"erro": "Erro interno no servidor"}), 500
 
 
 @historico_bp.route('/historico_equipamentos/cancelar/<int:historicoEquip_id>', methods=['POST'])
 @jwt_required()
 def cancelar_historico_equipamentos(historicoEquip_id):
-    """
-    Rota para cancelar um agendamento de equipamento no histórico.
-    
-    """
     try:
-        # Obtém o ID do usuário logado a partir do token JWT
         user_id = get_jwt_identity()
 
-        # Chama o serviço para cancelar o agendamento de equipamento
-        # Passa o ID do histórico e o ID do usuário para verificação de permissão
         HistoricoEquipamentoService.cancelar_historico(
             historicoEquip_id,
             user_id
         )
 
-        # Retorna mensagem de sucesso com status 200 (OK)
         return jsonify({"mensagem": "Agendamento cancelado com sucesso"}), 200
 
-    # Tratamento de erros de validação (ValueError) - ex: sem permissão, já cancelado
     except ValueError as e:
         return jsonify({"erro": str(e)}), 400
-    # Tratamento de erros genéricos
+
     except Exception as e:
-        return jsonify({"erro": str(e)}), 500
+        return jsonify({"erro": "Erro interno no servidor"}), 500
+
+
+@historico_bp.route('/historico_equipamentos/deletar/<int:historicoEquip_id>', methods=["DELETE"])
+@jwt_required()
+def deletar_historico_equipamentos(historicoEquip_id):
+    try:
+        logado = get_jwt()
+
+        if logado["role"] != "admin":
+            return jsonify({"erro": "Você não tem permissão para editar este usuário."}), 403
+
+        HistoricoEquipamentoService.remover(historicoEquip_id)
+
+        return jsonify({"mensagem": "Agendamento deletado com sucesso"}), 200
+
+    except ValueError as e:
+        return jsonify({"erro": str(e)}), 400
+
+    except Exception as e:
+        return jsonify({"erro": "Erro interno no servidor"}), 500
+
+
+@historico_bp.route('/historico/deletar/<int:historico_id>', methods=["DELETE"])
+@jwt_required()
+def deletar_historico(historico_id):
+    try:
+        logado = get_jwt()
+
+        if logado["role"] != "admin":
+            return jsonify({"erro": "Você não tem permissão para editar este usuário."}), 403
+
+        HistoricoService.remover(historico_id)
+
+        return jsonify({"mensagem": "Agendamento deletado com sucesso"}), 200
+
+    except ValueError as e:
+        return jsonify({"erro": str(e)}), 400
+
+    except Exception as e:
+        return jsonify({"erro": "Erro interno no servidor"}), 500
+
+
+@historico_bp.route("/historico/proximos", methods=["GET"])
+@jwt_required()
+def historico_proximos():
+    try:
+        claims = get_jwt()
+        user_id = get_jwt_identity()
+
+        if claims.get("role") == "admin":
+            registros = HistoricoRepository.buscar_proximos(
+                minutos_antes=30
+            )
+        else:
+            registros = HistoricoRepository.buscar_proximos(
+                minutos_antes=30,
+                user_id=user_id
+            )
+
+        return jsonify(registros), 200
+
+    except Exception:
+        current_app.logger.exception(
+            "Erro ao buscar próximos agendamentos de ambientes"
+        )
+        return jsonify({"erro": "Erro interno no servidor"}), 500
+
+
+@historico_bp.route("/historico_equipamentos/proximos", methods=["GET"])
+@jwt_required()
+def historico_equipamentos_proximos():
+    try:
+        claims = get_jwt()
+        user_id = get_jwt_identity()
+
+        if claims.get("role") == "admin":
+            registros = HistoricoEquipamentoRepository.buscar_proximos(
+                minutos_antes=30
+            )
+        else:
+            registros = HistoricoEquipamentoRepository.buscar_proximos(
+                minutos_antes=30,
+                user_id=user_id
+            )
+
+        return jsonify(registros), 200
+
+    except Exception:
+        current_app.logger.exception(
+            "Erro ao buscar próximos agendamentos de equipamentos"
+        )
+        return jsonify({"erro": "Erro interno no servidor"}), 500
+
+
+@historico_bp.route('/historico/<int:historico_id>', methods=['GET'])
+@jwt_required()
+def obter_historico(historico_id):
+    try:
+        logado = get_jwt()
+        user_id = get_jwt_identity()
+
+        if logado.get("role") == "admin":
+            historico = HistoricoRepository.buscar_por_id(historico_id)
+        else:
+            historico = HistoricoRepository.buscar_por_id_usuario(
+                historico_id,
+                user_id
+            )
+
+        if not historico:
+            return jsonify({"erro": "Histórico não encontrado"}), 404
+
+        return jsonify(historico), 200
+
+    except Exception:
+        current_app.logger.exception("Erro ao consultar histórico")
+        return jsonify({"erro": "Erro interno no servidor"}), 500
+
+
+@historico_bp.route(
+    '/historico_equipamentos/<int:historicoEquip_id>',
+    methods=['GET']
+)
+@jwt_required()
+def obter_historico_equipamento(historicoEquip_id):
+    try:
+        logado = get_jwt()
+        user_id = get_jwt_identity()
+
+        if logado.get("role") == "admin":
+            historico = HistoricoEquipamentoRepository.buscar_por_id(
+                historicoEquip_id
+            )
+        else:
+            historico = HistoricoEquipamentoRepository.buscar_por_id_usuario(
+                historicoEquip_id,
+                user_id
+            )
+
+        if not historico:
+            return jsonify({"erro": "Histórico não encontrado"}), 404
+
+        return jsonify(historico), 200
+
+    except Exception:
+        current_app.logger.exception(
+            "Erro ao consultar histórico de equipamento"
+        )
+        return jsonify({"erro": "Erro interno no servidor"}), 500

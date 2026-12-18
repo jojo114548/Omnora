@@ -1,129 +1,401 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+
     <title>Sistema de Agendamentos</title>
 
-<link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-         <link rel="stylesheet" href="/static/Css/geral.css">
- 
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    >
+    <link rel="stylesheet" href="/static/Css/geral.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
 </head>
 
 <body>
- 
-<div id="dashboard" class="dashboard">
 
-    {% include 'base.html' %}
- 
-    <main class="main-content">
+    <div class="menu-overlay" id="menuOverlay"></div>
 
-      
-        <div class="topbar">
-               <div>     <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
-           <img src="/static/imgs/icons8-cardápio.svg" alt="Menu" style="background-color: #14141C;width: 40px; height: 40px; border-radius: 50%; padding: 8px;">
-  </button></div>
-             
+<div class="success-modal-overlay" id="successModalOverlay">
 
-            <div class="topbar-actions">
-                  <button class="icon-button" onclick="modalConfig(event)">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
-                        <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
+    <div class="success-modal">
 
-                </button>
-               
-            </div>
+        <div class="success-modal-icon">
+            <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+            >
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
         </div>
 
-        <div class="content-wrapper">
-            <div class="content-main">
+        <h3 class="success-modal-title" id="successModalTitle">
+            Sucesso!
+        </h3>
 
-                          <section class="section">
-                    <div class="section-header">
-                        <h2>Ambientes Disponíveis</h2>
+        <p class="success-modal-text" id="successModalText"></p>
+
+        <button class="success-modal-btn" id="successModalDismiss">
+            Ok
+        </button>
+
+    </div>
+
+</div>
+
+<div class="error-modal-overlay" id="errorModalOverlay">
+
+    <div class="error-modal">
+
+        <div class="error-modal-icon">
+            <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+            >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </div>
+
+        <h3 class="error-modal-title" id="errorModalTitle">
+            Erro!
+        </h3>
+
+        <p class="error-modal-text" id="errorModalText"></p>
+
+        <button class="error-modal-btn" id="errorModalDismiss">
+            Ok
+        </button>
+
+    </div>
+
+</div>
+
+<div class="alerta-agendamento-overlay" id="alertaAgendamentoOverlay">
+
+    <div class="alerta-agendamento-card">
+
+        <button
+            class="alerta-agendamento-fechar"
+            id="alertaAgendamentoFechar"
+            aria-label="Fechar"
+        >
+            <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+            >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+
+        <div class="alerta-agendamento-icone">
+            <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+            >
+                <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none"></circle>
+            </svg>
+        </div>
+
+        <div class="alerta-agendamento-texto">
+
+            <h4 id="alertaAgendamentoTitulo">
+                Agendamento próximo
+            </h4>
+
+            <p id="alertaAgendamentoMensagem"></p>
+
+        </div>
+
+        <button
+            class="alerta-agendamento-btn"
+            id="alertaAgendamentoOk"
+        >
+            Entendi
+        </button>
+
+    </div>
+
+</div>
+
+<div id="modalConfirmacao" class="modal-confirmacao-overlay">
+
+    <div class="modal-confirmacao">
+
+        <div class="modal-confirmacao-icone">
+            <i class="fa-solid fa-circle-question"></i>
+        </div>
+
+        <h3 id="confirmacaoTitulo">
+            Confirmar ação
+        </h3>
+
+        <p id="confirmacaoMensagem">
+            Deseja realmente continuar?
+        </p>
+
+        <div class="modal-confirmacao-acoes">
+
+            <button
+                type="button"
+                id="confirmacaoCancelar"
+                class="btn-confirmacao-cancelar"
+            >
+                Cancelar
+            </button>
+
+            <button
+                type="button"
+                id="confirmacaoConfirmar"
+                class="btn-confirmacao-confirmar"
+            >
+                Confirmar
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <div id="dashboard" class="dashboard">
+
+        {% include 'base.html' %}
+
+        <main class="main-content">
+
+            <div class="topbar">
+
+                <div class="topbar-actions">
+                    <div class="icone-logo-menutoggle">
+                        <img
+                            src="/static/assets/Gemini_Generated_Image_a9lf05a9lf05a9lf.png"
+                            alt=""
+                        >
                     </div>
-                    <div class="cards-grid">
-                        {% for space in ambientes %}
-                        
-                        <div class="card" 
-                             data-ambiente-id="{{ space.id }}"
-                             data-ambiente-nome="{{ space.name }}"
-                             data-ambiente-descricao="{{ space.descricao or '' }}"
-                             data-ambiente-capacidade="{{ space.capacidade }}"
-                             data-ambiente-localizacao="{{ space.localizacao or '' }}"
-                             data-ambiente-area="{{ space.area or '' }}"
-                             data-ambiente-status="{{ space.status }}"
-                             data-ambiente-recursos="{{ space.recursos|join('|') if space.recursos else '' }}">
-                           
-                            <img src="{{ space.image }}" class="ambiente-imagem" alt="{{ space.name }}"/>
-                                                     
-                            <div class="card-body">
-                                <h3 class="ambiente-nome">{{ space.name }}</h3>
-                                <span class="ambiente-status" style="display:none;">{{ space.status }}</span>
+                </div>
 
-                                {% if space.descricao %}
-                                <p class="ambiente-descricao">{{ space.descricao }}</p>
-                                {% else %}
-                                <p class="ambiente-descricao">Sem descrição disponível</p>
-                                {% endif %}
+                <div class="topbar-actions">
 
-                                <div class="info">
-                                    <span class="ambiente-capacidade">{{ space.capacidade }} pessoas</span>
-                                    {% if space.localizacao %}
-                                    <span class="ambiente-localizacao">{{ space.localizacao }}</span>
-                                    {% endif %}
-                                </div>
-                                 {% for recurso in space.recursos %}
-                                <div class="recursos" style="display: none;">
-                                    <h4>Recursos:</h4>
-                                 
-                                     <ul>
-                                     
-                                                   
-                                        <li>{{ recurso }}</li>
-                                      
-                                                  
-                                                 </ul>
-                                              
-                                </div>
-                              
-      {%endfor%}  
-                                <div class="actions">
-                                    <button class="btn-details" onclick="abrirModalDetalhesAmbiente(this)" data-ambiente='{{ space|tojson }}'>
-                                        Ver Detalhes
-                                    </button>
-                                    <button class="btn-reserve" onclick="abrirModalAgendamento('{{ space.id }}', '{{ space.name }}')">
-                                        Reservar
-                                    </button>
+                    <button
+                        class="icon-button-config"
+                        onclick="modalConfig(event)"
+                    >
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                        >
+                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+
+                    {% for usuario in usuarios %}
+                        {% if usuario.id == id_logado %}
+                            <div class="perfil-mobile">
+                                <div class="user-mobile">
+                                    <img
+                                        src="{{ usuario.image if usuario.image else '/static/assets/foto-perfil.png' }}"
+                                        class="imagem-perfil"
+                                        alt="Foto de perfil de {{ usuario.name }}"
+                                    >
                                 </div>
                             </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </section>
+                        {% endif %}
+                    {% endfor %}
 
                 </div>
+
+                <div class="topbar-actions">
+                    <button
+                        class="icon-button-sair"
+                        onclick="realizarLogout()"
+                    >
+                        <a>
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                        </a>
+                    </button>
+                </div>
+
             </div>
-    </main>
-  </div>
 
-{%include 'modais/modal_ambiente_detalhes.html' %}
-{% include 'modais/modal_ambiente_agendamento.html'%}
+            <div class="content-wrapper">
 
-{%include 'config.html' %}
+                <div class="content-main">
 
+                    <section class="section">
 
+                        <div class="section-header">
+                            <h2>Ambientes Disponíveis</h2>
+                        </div>
+
+                        <div class="cards-grid">
+
+                            {% for space in ambientes %}
+
+                                <div
+                                    class="card"
+                                    data-ambiente-id="{{ space.id }}"
+                                    data-ambiente-nome="{{ space.name }}"
+                                    data-ambiente-descricao="{{ space.descricao or '' }}"
+                                    data-ambiente-capacidade="{{ space.capacidade }}"
+                                    data-ambiente-localizacao="{{ space.localizacao or '' }}"
+                                    data-ambiente-area="{{ space.area or '' }}"
+                                    data-ambiente-status="{{ space.status }}"
+                                    data-ambiente-recursos="{{ space.recursos|join('|') if space.recursos else '' }}"
+                                >
+
+                                    <img
+                                        src="{{ space.image }}"
+                                        class="ambiente-imagem"
+                                        alt="{{ space.name }}"
+                                    >
+
+                                    <div class="card-body">
+
+                                        <h3 class="ambiente-nome">
+                                            {{ space.name }}
+                                        </h3>
+
+                                        <span
+                                            class="ambiente-status"
+                                            style="display:none;"
+                                        >
+                                            {{ space.status }}
+                                        </span>
+
+                                        {% if space.descricao %}
+                                            <p class="ambiente-descricao">
+                                                {{ space.descricao }}
+                                            </p>
+                                        {% else %}
+                                            <p class="ambiente-descricao">
+                                                Sem descrição disponível
+                                            </p>
+                                        {% endif %}
+
+                                        <div class="info">
+
+                                            <span class="ambiente-capacidade">
+                                                {{ space.capacidade }} pessoas
+                                            </span>
+
+                                            {% if space.localizacao %}
+                                                <span class="ambiente-localizacao">
+                                                    {{ space.localizacao }}
+                                                </span>
+                                            {% endif %}
+
+                                        </div>
+
+                                        {% for recurso in space.recursos %}
+                                            <div
+                                                class="recursos"
+                                                style="display: none;"
+                                            >
+                                                <h4>Recursos:</h4>
+
+                                                <ul>
+                                                    <li>{{ recurso }}</li>
+                                                </ul>
+                                            </div>
+                                        {% endfor %}
+
+                                        <div class="actions">
+
+                                            <button
+                                                class="btn-details"
+                                                onclick="abrirModalDetalhesAmbiente(this)"
+                                                data-ambiente='{{ space|tojson }}'
+                                            >
+                                                Ver Detalhes
+                                            </button>
+
+                                            <button
+                                                class="btn-reserve"
+                                                onclick="abrirModalAgendamento('{{ space.id }}', '{{ space.name }}')"
+                                            >
+                                                Reservar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    {% include 'modais/modal_ambiente_detalhes.html' %}
+    {% include 'modais/modal_ambiente_agendamento.html' %}
+    {% include 'config.html' %}
 
     <script src="/static/Javascript/ambientes.js"></script>
-    <script src="/static/Javascript/notifica.js"></script>
-  <script src="/static/Javascript/menu.js"></script>
+    <script src="/static/Javascript/menu.js"></script>
+    <script src="/static/Javascript/realizarLogout.js"></script>
 
 </body>
+
 </html>
+

@@ -1,223 +1,289 @@
-import psycopg2
-from psycopg2.extras import RealDictCursor
-import os
 
-def get_connection():
-  try:
-        db_url = os.getenv("DATABASE_URL")
-        if not db_url:
-            raise ValueError("DATABASE_URL não encontrada no .env")
-        
-        print(f"Tentando conectar ao banco...") # remova em produção
-        conn = psycopg2.connect(db_url)
-        print("Conexão bem-sucedida!") # remova em produção
-        return conn
-  except Exception as e:
-        print(f"Erro ao conectar ao banco: {e}")
-        raise
+from psycopg2.extras import RealDictCursor
+from repository.database import get_connection
 
 
 class UsuarioRepository:
 
     @staticmethod
     def listar():
-        """Lista todos os usuários"""
+        """Lista os usuários sem retornar suas senhas."""
         conn = get_connection()
-        cursor = conn.cursor(cursor_factory=RealDictCursor)
+
         try:
-            cursor.execute("""
-                SELECT 
-                    id, name, email, cpf, rg, data_nascimento,
-                    telefone, endereco, departamento, funcao,
-                    role, image, status, created_at
-                FROM nexus.users
-                ORDER BY name
-            """)
-            return cursor.fetchall()
+            with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+                cursor.execute("""
+                    SELECT
+                        id, name, email, cpf, rg, data_nascimento,
+                        telefone, endereco, departamento, funcao,
+                        role, image, status, created_at
+                    FROM omnora.users
+                    ORDER BY name
+                """)
+
+                return cursor.fetchall()
+
         finally:
-            cursor.close()
             conn.close()
 
     @staticmethod
     def buscar_por_id(user_id):
+        """
+        Busca um usuário pelo ID.
+
+        Atenção: contém o hash da senha para compatibilidade
+        com os serviços de autenticação e alteração de senha.
+        Nunca retorne esse resultado diretamente pela API.
+        """
         conn = get_connection()
-        cursor = conn.cursor(cursor_factory=RealDictCursor)
+
         try:
-            cursor.execute("""
-                SELECT 
-                    id, name, email, senha,
-                    cpf, rg, data_nascimento,
-                    telefone, endereco, departamento, funcao,
-                    role, image, status, created_at, updated_at
-                FROM nexus.users
-                WHERE id = %s
-            """, (user_id,))
-            return cursor.fetchone()
+            with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+                cursor.execute("""
+                    SELECT
+                        id, name, email, senha,
+                        cpf, rg, data_nascimento,
+                        telefone, endereco, departamento, funcao,
+                        role, image, status, created_at, updated_at
+                    FROM omnora.users
+                    WHERE id = %s
+                """, (user_id,))
+
+                return cursor.fetchone()
+
         finally:
-            cursor.close()
             conn.close()
 
     @staticmethod
     def buscar_por_email(email):
-        """Busca um usuário por email (com senha para autenticação)"""
+        """Busca usuário pelo e-mail para autenticação."""
         conn = get_connection()
-        cursor = conn.cursor(cursor_factory=RealDictCursor)
+
         try:
-            cursor.execute("""
-                SELECT *
-                FROM nexus.users
-                WHERE email = %s
-            """, (email,))
-            return cursor.fetchone()
+            with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+                cursor.execute("""
+                    SELECT
+                        id, name, email, senha,
+                        cpf, rg, data_nascimento,
+                        telefone, endereco, departamento, funcao,
+                        role, image, status, created_at, updated_at
+                    FROM omnora.users
+                    WHERE LOWER(email) = LOWER(%s)
+                    LIMIT 1
+                """, (email,))
+
+                return cursor.fetchone()
+
         finally:
-            cursor.close()
             conn.close()
 
     @staticmethod
-    def adicionar(users):
-        """Adiciona um novo usuário"""
+    def adicionar(usuario):
+        """Cadastra um novo usuário."""
         conn = get_connection()
-        cursor = conn.cursor()
+
         try:
-            cursor.execute("""
-                INSERT INTO nexus.users (
-                    id, name, email, cpf, rg, data_nascimento,
-                    telefone, endereco, departamento, funcao,
-                    role, image, status, senha
-                )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-            """, (
-                users.id,
-                users.name,
-                users.email,
-                users.cpf,
-                users.rg,
-                users.data_nascimento,
-                users.telefone,
-                users.endereco,
-                users.departamento,
-                users.funcao,
-                users.role,
-                users.image,
-                users.status,
-                users.senha
-            ))
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    INSERT INTO omnora.users (
+                        id, name, email, cpf, rg, data_nascimento,
+                        telefone, endereco, departamento, funcao,
+                        role, image, status, senha
+                    )
+                    VALUES (
+                        %s, %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s, %s
+                    )
+                """, (
+                    usuario.id,
+                    usuario.name,
+                    usuario.email,
+                    usuario.cpf,
+                    usuario.rg,
+                    usuario.data_nascimento,
+                    usuario.telefone,
+                    usuario.endereco,
+                    usuario.departamento,
+                    usuario.funcao,
+                    usuario.role,
+                    usuario.image,
+                    usuario.status,
+                    usuario.senha
+                ))
 
             conn.commit()
-            return users.id
+            return usuario.id
 
-        except Exception as e:
+        except Exception:
             conn.rollback()
-            raise e
+            raise
 
         finally:
-            cursor.close()
             conn.close()
 
     @staticmethod
     def atualizar(usuario_id, dados):
-        """Atualiza dados de um usuário"""
+        """
+        Atualiza somente os campos informados e permitidos.
+        Os valores são parametrizados e os nomes das colunas
+        são protegidos por uma lista de permissões.
+        """
+
+        colunas_permitidas = {
+            "name",
+            "email",
+            "cpf",
+            "rg",
+            "data_nascimento",
+            "telefone",
+            "endereco",
+            "departamento",
+            "funcao",
+            "role",
+            "status",
+            "image"
+        }
+
+        campos = {
+            chave: valor
+            for chave, valor in dados.items()
+            if chave in colunas_permitidas
+        }
+
+        if not campos:
+            raise ValueError("Nenhum campo válido para atualização.")
+
         conn = get_connection()
-        cursor = conn.cursor()
+
         try:
-            cursor.execute("""
-                UPDATE nexus.users
-                SET name = %s,
-                    email = %s,
-                    cpf = %s,
-                    rg = %s,
-                    data_nascimento = %s,
-                    telefone = %s,
-                    endereco = %s,
-                    departamento = %s,
-                    funcao = %s,
-                    role = %s,
-                    image = %s,
-                    status = %s,
-                    updated_at = CURRENT_TIMESTAMP
-                WHERE id = %s
-            """, (
-                dados["name"],
-                dados["email"],
-                dados["cpf"],
-                dados.get("rg"),
-                dados.get("data_nascimento"),
-                dados.get("telefone"),
-                dados.get("endereco"),
-                dados.get("departamento"),
-                dados.get("funcao"),
-                dados["role"],
-                dados.get("image"),
-                dados["status"],
-                usuario_id
-            ))
+            with conn.cursor() as cursor:
+                set_clause = ", ".join(
+                    f"{campo} = %s" for campo in campos
+                )
+
+                valores = list(campos.values())
+
+                cursor.execute(f"""
+                    UPDATE omnora.users
+                    SET {set_clause},
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE id = %s
+                """, valores + [usuario_id])
+
+                if cursor.rowcount == 0:
+                    raise ValueError("Usuário não encontrado.")
 
             conn.commit()
 
-        except Exception as e:
+        except Exception:
             conn.rollback()
-            raise e
+            raise
 
         finally:
-            cursor.close()
             conn.close()
 
     @staticmethod
     def deletar(usuario_id):
-        """Remove um usuário (CASCADE deleta dependências automaticamente)"""
-        conn = get_connection()
-        cursor = conn.cursor()
-        try:
-            cursor.execute("""
-                DELETE FROM nexus.users WHERE id = %s
-            """, (usuario_id,))
+        """
+        Exclui um usuário.
 
-            if cursor.rowcount == 0:
-                raise ValueError("Usuário não encontrado")
+        A exclusão depende das constraints de chave estrangeira
+        configuradas no banco de dados.
+        """
+        conn = get_connection()
+
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    DELETE FROM omnora.users
+                    WHERE id = %s
+                """, (usuario_id,))
+
+                if cursor.rowcount == 0:
+                    raise ValueError("Usuário não encontrado.")
 
             conn.commit()
 
-        except Exception as e:
+        except Exception:
             conn.rollback()
-            raise e
+            raise
 
         finally:
-            cursor.close()
-            conn.close()
-
-    @staticmethod
-    def _existe(usuario_id):
-        conn = get_connection()
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                "SELECT 1 FROM nexus.users WHERE id = %s",
-                (usuario_id,)
-            )
-            return cursor.fetchone() is not None
-        finally:
-            cursor.close()
             conn.close()
 
     @staticmethod
     def atualizar_senha(usuario_id, senha_hash):
-        """Atualiza apenas a senha de um usuário"""
+        """Atualiza o hash da senha de um usuário."""
         conn = get_connection()
-        cursor = conn.cursor()
+
         try:
-            cursor.execute("""
-                UPDATE nexus.users
-                SET senha = %s,
-                    updated_at = CURRENT_TIMESTAMP
-                WHERE id = %s
-            """, (senha_hash, usuario_id))
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    UPDATE omnora.users
+                    SET senha = %s,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE id = %s
+                """, (senha_hash, usuario_id))
+
+                if cursor.rowcount == 0:
+                    raise ValueError("Usuário não encontrado.")
 
             conn.commit()
 
-        except Exception as e:
+        except Exception:
             conn.rollback()
-            raise e
+            raise
 
         finally:
-            cursor.close()
             conn.close()
+
+    @staticmethod
+    def email_em_uso(email, usuario_id):
+        """Verifica se outro usuário já utiliza o e-mail."""
+        conn = get_connection()
+
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    SELECT 1
+                    FROM omnora.users
+                    WHERE LOWER(email) = LOWER(%s)
+                      AND id <> %s
+                    LIMIT 1
+                """, (email, usuario_id))
+
+                return cursor.fetchone() is not None
+
+        finally:
+            conn.close()
+
+    
+    @staticmethod
+    def cpf_em_uso(cpf, excluir_id=None):
+        conn = get_connection()
+
+        try:
+            with conn.cursor() as cursor:
+                query = """
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM omnora.users
+                        WHERE regexp_replace(cpf, '[^0-9]', '', 'g') = %s
+                """
+
+                parametros = [cpf]
+
+                if excluir_id is not None:
+                    query += " AND id <> %s"
+                    parametros.append(excluir_id)
+
+                query += ")"
+
+                cursor.execute(query, parametros)
+                resultado = cursor.fetchone()
+
+                return resultado[0]
+
+        finally:
+            conn.close()
+

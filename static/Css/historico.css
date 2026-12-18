@@ -1,48 +1,97 @@
-/* ============================================
-   HISTÓRICO - ESTILO TABELA FINGOALS
-   Paleta: #6C5CE7 (Roxo Principal)
-   ============================================ */
 
-.section {
-    background: #FFFFFF;
-    border-radius: 20px;
-    padding: 0;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-    border: 2px solid transparent;
-    transition: all 0.3s ease;
-    overflow: hidden;
-    width: 95%;
-    margin: auto;
+
+
+/* ======================================================
+   OMNORA — HISTÓRICO DE AGENDAMENTOS
+====================================================== */
+
+/* ==================== FUNDO: FORMAS ORGÂNICAS ==================== */
+
+.dashboard::after {
+    content: "";
+    position: absolute;
+    right: -140px;
+    bottom: -190px;
+    width: 440px;
+    height: 400px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #A5B4FC, var(--sky-400));
+    opacity: .16;
+    pointer-events: none;
+    z-index: 0;
 }
 
+/* ==================== CARD PRINCIPAL ==================== */
 
+.historico-card {
+    --gray-300: #CBD5E1;
+    --row-line: #EDF2FC;
+
+    /* Ícones das opções do menu (máscaras) */
+    --ic-edit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E");
+    --ic-ban: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m4.9 4.9 14.2 14.2'/%3E%3C/svg%3E");
+    --ic-trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/%3E%3Cpath d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E");
+
+    position: relative;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    font-family: var(--font-family-base);
+}
+
+/* ==================== CABEÇALHO ==================== */
 
 .section-header-historico {
-    padding: 28px;
-    border-bottom: 1px solid #F3F4F6;
-   
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 28px 32px;
+    border-bottom: 1px solid var(--row-line);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: linear-gradient(110deg, rgba(37, 99, 235, .06), rgba(56, 189, 248, .03) 55%, transparent);
+}
+
+.historico-titulo-icone {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    color: var(--blue-500);
+}
+
+.historico-titulo-icone svg {
+    width: 24px;
+    height: 24px;
 }
 
 .section-header-historico h2 {
-    font-size: 24px;
-    font-weight: 700;
-    color: #0F1B2E;
-    margin: 0 0 6px 0;
+    margin: 0;
+    font-size: var(--font-h2);
+    font-weight: var(--weight-bold);
+    line-height: var(--line-title);
+    letter-spacing: var(--tracking-tight);
+    color: var(--text-main);
 }
 
 .section-header-historico span {
-    font-size: 14px;
-    color: #6b7280;
-    font-weight: 400;
+    display: block;
+    margin-top: 4px;
+    font-size: var(--font-small);
+    font-weight: var(--weight-regular);
+    line-height: var(--line-body);
+    color: var(--text-muted);
 }
 
-/* ============================================
-   ESTRUTURA DA TABELA
-   ============================================ */
+/* ==================== TABELA ==================== */
 
-.cards-grid-historico {
-    display: block;
-    padding: 0;
+.table-wrapper {
+    padding-bottom: 8px;
 }
 
 .table-historico {
@@ -50,443 +99,643 @@
     border-collapse: collapse;
 }
 
-.table-historico thead {
-    background: linear-gradient(135deg, #F8F9FA 0%, #F3F4F6 100%);
-    border-bottom: 2px solid #E5E7EB;
+.table-historico thead th {
+    padding: 15px 24px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: var(--weight-semibold);
+    line-height: var(--line-body);
+    letter-spacing: .01em;
+    color: var(--gray-500);
+    background: var(--lavender-50);
+    border-bottom: 1px solid var(--row-line);
 }
 
-.table-historico thead th {
-    padding: 14px 24px;
-    text-align: left;
-    font-size: 12px;
-    font-weight: 700;
-    color: #128489;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
+.table-historico thead th:last-child {
+    text-align: right;
 }
 
 .table-historico tbody tr {
-    border-bottom: 1px solid #F3F4F6;
-    transition: all 0.2s ease;
-}
-
-.table-historico tbody tr:hover {
-    background: linear-gradient(135deg, rgba(108, 92, 231, 0.03), rgba(91, 76, 216, 0.05));
-    transform: translateX(2px);
+    border-bottom: 1px solid var(--row-line);
+    transition: background .2s ease;
 }
 
 .table-historico tbody tr:last-child {
     border-bottom: none;
 }
 
-.table-historico tbody td {
-    padding: 18px 24px;
-    font-size: 14px;
-    color: #0F1B2E;
+.table-historico tbody tr:hover {
+    background: rgba(37, 99, 235, .04);
 }
 
-/* ============================================
-   CÉLULAS ESPECÍFICAS
-   ============================================ */
+.table-historico tbody td {
+    padding: 16px 24px;
+    vertical-align: middle;
+    font-size: var(--font-small);
+    font-weight: var(--weight-regular);
+    line-height: var(--line-body);
+    color: var(--text-main);
+}
 
-/* Coluna de Nome com Ícone */
+.table-historico th:first-child,
+.table-historico td:first-child {
+    padding-left: 32px;
+}
+
+.table-historico th:last-child,
+.table-historico td:last-child {
+    padding-right: 32px;
+}
+
+/* Nome + ícone */
+
 .td-nome {
     display: flex;
     align-items: center;
     gap: 14px;
+    min-width: 0;
 }
 
-.td-nome .icone-history {
-    width: 44px;
-    height: 44px;
-    background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border: 2px solid #128489;;
+.icone-history {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(37, 99, 235, .12), rgba(56, 189, 248, .10));
+    color: var(--blue-500);
 }
 
-.td-nome .icone-history svg {
-    width: 20px;
-    height: 20px;
-    color: #128489;;
+.icone-history svg {
+    width: 21px;
+    height: 21px;
 }
 
-.td-nome .nome-info h3 {
-    font-size: 15px;
-    font-weight: 700;
-    color: #1F1F1F;
-    margin: 0 0 3px 0;
+.icone-history.equip {
+    background: linear-gradient(135deg, rgba(56, 189, 248, .18), rgba(37, 99, 235, .08));
+    color: #0284C7;
 }
 
-.td-nome .nome-info span {
-    font-size: 13px;
-    color: #6b7280;
-    font-weight: 400;
+.nome-info {
+    min-width: 0;
 }
 
-/* Status Badges */
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-    gap: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
+.nome-info h3 {
+    margin: 0 0 2px;
+    font-size: var(--font-body);
+    font-weight: var(--weight-bold);
+    line-height: var(--line-title);
+    letter-spacing: var(--tracking-normal);
+    color: var(--text-main);
 }
 
-.status-badge::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
+.nome-info span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+    font-size: var(--font-caption);
+    color: var(--text-muted);
 }
 
-.status-badge.approved {
-    background:rgba(34, 197, 94, 0.4);
-    color: white;
-    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+/* Horário e data */
+
+.td-horario,
+.td-data {
+    font-size: var(--font-small) !important;
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
 }
 
-.status-badge.approved::before {
-    background: #10b981;
+.td-horario {
+    white-space: nowrap;
+    color: var(--gray-500) !important;
 }
 
-.status-badge.pending {
-    background: linear-gradient(135deg, #fef3c7, #fde68a);
-    color: #92400e;
-    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+.td-data {
+    white-space: nowrap;
+    color: var(--text-main) !important;
 }
 
-.status-badge.pending::before {
-    background: #f59e0b;
-}
+/* Tipo */
 
-.status-badge.cancelled,
-.status-cancelado {
-    background: linear-gradient(135deg, #fee2e2, #fecaca);
-    color: #991b1b;
-    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
-}
-
-.status-badge.cancelled::before {
-    background: #ef4444;
-}
-
-.status-badge.active {
-    background: #128489;
-    color: white;
-    box-shadow: 0 2px 8px rgba(108, 92, 231, 0.2);
-}
-
-.status-badge.active::before {
-    background: white;
-}
-
-/* Tipo Badge */
 .tipo-badge {
     display: inline-flex;
-    padding: 5px 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    background: linear-gradient(135deg, #F3F4F6, #E5E7EB);
-    color: #1F1F1F;
-    border: 1px solid #D1D5DB;
+    align-items: center;
+    padding: 6px 12px;
+    background: var(--lavender-50);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-caption);
+    font-weight: var(--weight-semibold);
+    line-height: 1.2;
+    color: var(--purple-700);
 }
 
-/* Horário */
-.td-horario {
-    color: #6b7280;
-    font-size: 13px;
-    font-weight: 500;
+/* ==================== STATUS ==================== */
+
+.status-badge,
+.status-cancelado {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 11.5px;
+    font-weight: var(--weight-bold);
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: .04em;
     white-space: nowrap;
 }
 
-/* Data */
-.td-data {
-    color: #6b7280;
-    font-size: 13px;
-    font-weight: 500;
-}
-
-/* Ações */
-.td-acoes {
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-    align-items: center;
-}
-
-.btn-acao {
-    width: 36px;
-    height: 36px;
-    border: none;
-    background: transparent;
-    border-radius: 10px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-}
-
-.btn-acao:hover {
-    background: #EFF6FF;
-    transform: scale(1.1);
-}
-
-.btn-acao svg {
-    width: 18px;
-    height: 18px;
-    color: #6C5CE7;
-}
-
-.btn-acao.excluir:hover {
-    background: #FEE2E2;
-}
-
-.btn-acao.excluir svg {
-    color: #EF4444;
-}
-
-/* Botão Cancelar */
-cancelar {
-    padding: 8px 6px;
-    background: linear-gradient(135deg, #EF4444, #DC2626);
-    color: #FFFFFF;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
-}
-
-cancelar:hover {
-    background: linear-gradient(135deg, #DC2626, #B91C1C);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
-}
-
-/* Status Cancelado */
-.status-cancelado {
-    color: #991b1b;
-    font-weight: 700;
-    background: linear-gradient(135deg, #fee2e2, #fecaca);
-    padding: 6px 14px;
-    border-radius: 20px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-}
-
+.status-badge::before,
 .status-cancelado::before {
-    content: '';
+    content: "";
     width: 7px;
     height: 7px;
+    flex: none;
     border-radius: 50%;
-    background: #ef4444;
 }
 
-/* ============================================
-   VERSÃO CARDS (MOBILE/FALLBACK)
-   ============================================ */
+/* Cancelado: vermelho muito claro */
 
-.card-historico {
-    padding: 22px 26px;
-    border-bottom: 1px solid #F3F4F6;
-    display: flex;
-    gap: 18px;
-    transition: all 0.3s ease;
-    border-radius: 12px;
-    margin: 0 12px;
+.status-badge.cancelled,
+.status-cancelado {
+    background: rgba(239, 68, 68, .10);
+    color: var(--red-600);
 }
 
-.card-historico:hover {
-    background: linear-gradient(135deg, rgba(108, 92, 231, 0.03), rgba(91, 76, 216, 0.05));
-    transform: translateX(4px);
+.status-badge.cancelled::before,
+.status-cancelado::before {
+    background: var(--red-500);
 }
 
-.card-historico:last-child {
-    border-bottom: none;
+/* Concluído: gradiente azul, texto e indicador brancos */
+
+.status-badge.active,
+.status-badge.concluded {
+    background: var(--gradient-primary);
+    color: var(--white);
+    box-shadow: 0 8px 16px -8px rgba(37, 99, 235, .6);
 }
 
-.card-historico .icone-history {
-    width: 52px;
-    height: 52px;
-    background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
-    border-radius: 14px;
+.status-badge.active::before,
+.status-badge.concluded::before {
+    background: var(--white);
+}
+
+/* Confirmado / Pendente */
+
+.status-badge.approved {
+    background: rgba(34, 197, 94, .12);
+    color: var(--green-600);
+}
+
+.status-badge.approved::before {
+    background: var(--green-500);
+}
+
+.status-badge.pending {
+    background: rgba(249, 115, 22, .12);
+    color: var(--orange-600);
+}
+
+.status-badge.pending::before {
+    background: var(--orange-500);
+}
+
+/* ==================== AÇÕES ==================== */
+
+.td-acoes {
+    text-align: right;
+}
+
+.acoes-wrapper {
+    position: relative;
+    display: inline-flex;
+}
+
+.btn-acoes-toggle {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    color: var(--gray-500);
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+
+.btn-acoes-toggle svg {
+    width: 18px;
+    height: 18px;
+}
+
+.btn-acoes-toggle:hover {
+    background: var(--white);
+    border-color: var(--border);
+    color: var(--blue-500);
+    box-shadow: var(--shadow-sm);
+}
+
+.opcoes-td {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 190px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    text-align: left;
+}
+
+.opcoes-td.active {
+    display: block;
+    z-index: 9999;
+    animation: opcoesIn .18s var(--ease);
+}
+
+@keyframes opcoesIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.opcoes-td ul {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+}
+
+.opcoes-td li {
     display: flex;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border: 2px solid #6C5CE7;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-small);
+    font-weight: var(--weight-semibold);
+    line-height: var(--line-title);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
 }
 
-.card-historico .icone-history svg {
-    width: 26px;
-    height: 26px;
-    color: #6C5CE7;
+.opcoes-td li::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    flex: none;
+    background: var(--gray-500);
 }
 
-.card-historico .card-body {
-    flex: 1;
+.opcoes-td li.op-editar::before {
+    background: var(--blue-500);
+    -webkit-mask: var(--ic-edit) center / contain no-repeat;
+    mask: var(--ic-edit) center / contain no-repeat;
 }
 
-.card-historico .card-body h3 {
-    font-size: 16px;
-    font-weight: 700;
-    color: #1F1F1F;
-    margin: 0 0 5px 0;
+.opcoes-td li.op-cancelar::before {
+    background: var(--orange-500);
+    -webkit-mask: var(--ic-ban) center / contain no-repeat;
+    mask: var(--ic-ban) center / contain no-repeat;
 }
 
-.card-historico .card-body > span {
-    font-size: 13px;
-    color: #6b7280;
-    display: block;
-    margin-bottom: 14px;
+.opcoes-td li.op-deletar::before {
+    background: var(--red-500);
+    -webkit-mask: var(--ic-trash) center / contain no-repeat;
+    mask: var(--ic-trash) center / contain no-repeat;
 }
 
-.card-historico .info {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-bottom: 10px;
+.opcoes-td li:hover {
+    background: var(--lavender-100);
 }
 
-.card-historico .info span {
-    font-size: 12px;
-    color: #6b7280;
-    font-weight: 500;
+.opcoes-td li.op-deletar {
+    color: var(--red-600);
 }
 
-.card-historico .date-history {
-    margin-top: 10px;
+.opcoes-td li.op-deletar:hover {
+    background: rgba(239, 68, 68, .08);
 }
 
-.card-historico .date-history span {
-    font-size: 12px;
-    color: #9ca3af;
-    font-weight: 500;
-}
-
-/* ============================================
-   EMPTY STATE
-   ============================================ */
+/* ==================== ESTADO VAZIO / PAGINAÇÃO ==================== */
 
 .historico-empty {
-    text-align: center;
     padding: 60px 20px;
+    text-align: center;
 }
 
 .historico-empty svg {
     width: 80px;
     height: 80px;
-    color: #D1D5DB;
     margin: 0 auto 20px;
+    color: var(--gray-300);
 }
 
 .historico-empty h3 {
-    font-size: 20px;
-    font-weight: 700;
-    color: #1F1F1F;
     margin-bottom: 10px;
+    font-size: var(--font-h4);
+    font-weight: var(--weight-bold);
+    line-height: var(--line-title);
+    color: var(--text-main);
 }
 
 .historico-empty p {
-    font-size: 14px;
-    color: #6b7280;
+    font-size: var(--font-small);
+    line-height: var(--line-body);
+    color: var(--text-muted);
 }
 
-/* ============================================
-   PAGINAÇÃO
-   ============================================ */
-
 .historico-pagination {
-    padding: 24px 32px;
     display: flex;
     justify-content: center;
     gap: 8px;
+    padding: 24px 32px;
 }
 
 .pagination-btn {
     width: 40px;
     height: 40px;
-    border: 2px solid #E5E7EB;
-    background: #FFFFFF;
-    border-radius: 10px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-button);
+    font-weight: var(--weight-semibold);
+    color: var(--text-main);
     cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    color: #1F1F1F;
-    transition: all 0.3s ease;
+    transition: border-color .2s ease, color .2s ease, transform .2s var(--ease);
 }
 
 .pagination-btn:hover {
-    border-color: #6C5CE7;
-    color: #6C5CE7;
+    border-color: var(--blue-500);
+    color: var(--blue-500);
     transform: translateY(-2px);
 }
 
 .pagination-btn.active {
-    background: linear-gradient(135deg, #6C5CE7, #5B4CD8);
-    color: #FFFFFF;
-    border-color: #6C5CE7;
+    background: var(--gradient-primary);
+    border-color: transparent;
+    color: var(--white);
+    box-shadow: var(--shadow-btn);
 }
-.cancelar{
-    color: #F3F4F6;
-    background-color: #d63b3b;
-    border-radius: 20px;
-    padding: 9px;
-    width: 120px;
-    border:none;
-   
-   
+
+/* ==================== MOBILE AGRUPADO POR DATA (≤480px) ==================== */
+
+.historico-mobile-grouped {
+    display: none;
 }
-/* ============================================
-   RESPONSIVE
-   ============================================ */
+
+/* ==================== ACESSIBILIDADE ==================== */
+
+.historico-card button:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .55);
+    outline-offset: 2px;
+}
+
+/* ==================== RESPONSIVO ==================== */
+
+/* Tablet: linhas viram cartões (usa os data-label de cada célula) */
 
 @media (max-width: 768px) {
     .section-header-historico {
-        padding: 20px;
+        padding: 22px 22px;
     }
 
-    .card-historico {
-        padding: 18px 20px;
-        margin: 0 8px;
+    .section-header-historico h2 {
+        font-size: var(--font-h3);
     }
 
-    .card-historico .icone-history {
-        width: 46px;
-        height: 46px;
+    .table-wrapper {
+        padding-bottom: 0;
     }
 
-    .table-historico thead th {
-        padding: 12px 16px;
+    .table-historico thead {
+        display: none;
     }
 
-    .table-historico tbody td {
-        padding: 14px 16px;
-    }
-    
-    .historico-filtros {
+    .table-historico tbody {
+        display: flex;
         flex-direction: column;
-        align-items: stretch;
+        gap: 14px;
+        padding: 18px;
     }
 
-    .filtro-select {
-        width: 100%;
+    .table-historico tbody tr {
+        position: relative;
+        display: block;
+        padding: 18px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .table-historico tbody tr:hover {
+        background: var(--white);
+    }
+
+    .table-historico tbody td,
+    .table-historico td:first-child,
+    .table-historico td:last-child {
+        display: block;
+        padding: 10px 0 0;
+        border: none;
+        text-align: left;
+    }
+
+    .table-historico tbody td:first-child {
+        padding-top: 0;
+        padding-right: 44px;
+    }
+
+    .table-historico tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        font-size: 12px;
+        font-weight: var(--weight-semibold);
+        color: var(--gray-400);
+    }
+
+    .table-historico tbody td:first-child::before,
+    .table-historico tbody td.td-acoes::before {
+        content: none;
+    }
+
+    .table-historico tbody td.td-acoes {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        padding: 0;
     }
 }
+
+/* Celular: tabela some, entram os cartões agrupados por data */
+
+@media (max-width: 480px) {
+    .historico-card {
+        border-radius: var(--radius-xl);
+    }
+
+    .section-header-historico {
+        gap: 12px;
+        padding: 18px;
+    }
+
+    .historico-titulo-icone {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-sm);
+    }
+
+    .historico-titulo-icone svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .section-header-historico h2 {
+        font-size: var(--font-h5);
+    }
+
+    .section-header-historico span {
+        font-size: var(--font-caption);
+    }
+
+    .table-wrapper {
+        display: none;
+    }
+
+    .historico-mobile-grouped {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        padding: 18px 14px 22px;
+    }
+
+    .historico-data-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .historico-data-header {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding-left: 4px;
+    }
+
+    .historico-data-header h3 {
+        margin: 0;
+        font-size: var(--font-h6);
+        font-weight: var(--weight-bold);
+        line-height: var(--line-title);
+        color: var(--text-main);
+    }
+
+    .historico-data-header span {
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .historico-card-mobile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 16px 16px 16px 18px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--gray-300);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .historico-card-mobile.border-pending {
+        border-left-color: var(--orange-500);
+    }
+
+    .historico-card-mobile.border-approved {
+        border-left-color: var(--green-500);
+    }
+
+    .historico-card-mobile.border-concluded,
+    .historico-card-mobile.border-active {
+        border-left-color: var(--blue-500);
+    }
+
+    .historico-card-mobile.border-cancelled {
+        border-left-color: var(--red-500);
+    }
+
+    .historico-card-mobile-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .historico-card-mobile-top h4 {
+        flex: 1;
+        margin: 0;
+        font-size: var(--font-body);
+        font-weight: var(--weight-bold);
+        line-height: var(--line-title);
+        color: var(--text-main);
+    }
+
+    .historico-card-mobile .btn-acoes-toggle {
+        width: 30px;
+        height: 30px;
+        margin: -4px -6px 0 0;
+    }
+
+    .historico-card-mobile .opcoes-td {
+        min-width: 180px;
+    }
+
+    .historico-card-mobile-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+    }
+
+    .historico-card-mobile-info span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: var(--weight-medium);
+        color: var(--gray-500);
+    }
+
+    .historico-card-mobile-info svg {
+        width: 14px;
+        height: 14px;
+        flex: none;
+        color: var(--blue-500);
+    }
+
+    .historico-card-mobile .status-badge {
+        align-self: flex-start;
+        padding: 5px 12px;
+        font-size: 10.5px;
+    }
+}
+
 

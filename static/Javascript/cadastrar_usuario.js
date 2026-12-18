@@ -1,39 +1,112 @@
-function Cadastrar(){
-    document.getElementById("cadastrar-user-modal").style.display = "flex";
+
+
+function Cadastrar() {
+    const modal = document.getElementById("cadastrar-user-modal");
+
+    if (!modal) {
+        mostrarErro("Modal de cadastro não encontrado.");
+        return;
+    }
+
+    modal.style.display = "flex";
 }
 
 function FecharCadastrar() {
-    document.getElementById("cadastrar-user-modal").style.display = "none";
+    const modal = document.getElementById("cadastrar-user-modal");
+
+    if (modal) {
+        modal.style.display = "none";
+    }
 }
 
-const form = document.getElementById("cadastrar-user-Adm");
+function configurarFormularioCadastrarUsuario() {
+    const form = document.getElementById("cadastrar-user-Adm");
 
-form.addEventListener("submit", function (e) {
-    e.preventDefault();
+    if (!form || form.dataset.listenerConfigurado === "true") {
+        return;
+    }
 
-    const formData = new FormData(form);
+    form.dataset.listenerConfigurado = "true";
 
-    fetch("/novo-usuario", {
-        method: "POST",
-        body: formData
-    })
-    .then(res => {
-        if (!res.ok) {
-            // ✅ Tente pegar a mensagem de erro do servidor
-            return res.json().then(err => {
-                throw new Error(err.erro || "Erro ao cadastrar usuário");
-            });
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const btn = form.querySelector(".btn-primary");
+
+        const textoOriginal = btn
+            ? btn.textContent
+            : "Cadastrar";
+
+        const csrfToken = obterCookie("csrf_access_token");
+
+        if (!csrfToken) {
+            mostrarErro(
+                "Token de segurança não encontrado. Atualize a página e tente novamente."
+            );
+            return;
         }
-        return res.json(); // ✅ Processe como JSON
-    })
-    .then(() => {
-        alert("Usuário cadastrado com sucesso");
-        FecharCadastrar();
-        form.reset(); // ✅ Limpa o formulário
-        window.location.reload();
-    })
-    .catch(err => {
-        console.error("Erro:", err);
-        alert(err.message);
+
+        const formData = new FormData(form);
+
+        try {
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Cadastrando...";
+            }
+
+            const response = await fetch("/novo-usuario", {
+                method: "POST",
+                body: formData,
+                credentials: "same-origin",
+                headers: {
+                    "X-CSRF-TOKEN": csrfToken
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.erro ||
+                    data.mensagem ||
+                    "Erro ao cadastrar usuário."
+                );
+            }
+
+            FecharCadastrar();
+
+            form.reset();
+
+            mostrarSucesso(
+                data.mensagem || "Usuário cadastrado com sucesso!"
+            );
+
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+
+        } catch (error) {
+            console.error("Erro ao cadastrar usuário:", error);
+
+            mostrarErro(
+                error.message || "Erro ao cadastrar usuário."
+            );
+
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = textoOriginal;
+            }
+        }
     });
-});
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        configurarFormularioCadastrarUsuario
+    );
+} else {
+    configurarFormularioCadastrarUsuario();
+}
+

@@ -1,14 +1,44 @@
 /* ======================================================
-   CONTAINER PRINCIPAL
+   MODAL DE ADICIONAR NOVO USUÁRIO — OMNORA (redesign)
+   Todos os seletores começam com #cadastrar-user-modal
+   (ou o ID do formulário), então nada vaza para outros
+   modais ou formulários do sistema.
+====================================================== */
+
+/* ------------------------------------------------------
+   TOKENS (escopados no modal)
+------------------------------------------------------ */
+#cadastrar-user-modal {
+  --ag-navy: #14265B;
+  --ag-blue: #2563EB;
+  --ag-blue-strong: #1D4ED8;
+  --ag-cyan: #38BDF8;
+  --ag-white: #FFFFFF;
+  --ag-surface: #F4F7FF;
+  --ag-border: #D6E2FA;
+  --ag-border-hover: #93B4F5;
+  --ag-text-soft: #5B6B8C;
+  --ag-placeholder: #8A98B8;
+  --ag-danger: #E5484D;
+  --ag-radius: 12px;
+  --ag-ease: 0.2s ease;
+}
+
+/* ======================================================
+   CONTAINER PRINCIPAL (overlay)
+   O JS alterna a classe .active.
 ====================================================== */
 #cadastrar-user-modal.modal {
   position: fixed;
   inset: 0;
   display: none;
+  align-items: center;
+  justify-content: center;
   z-index: 1600;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(20, 38, 91, 0.45);
   backdrop-filter: blur(4px);
-  animation: fadeIn 0.2s ease-out;
+  -webkit-backdrop-filter: blur(4px);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 #cadastrar-user-modal.modal.active {
@@ -16,31 +46,20 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
+  animation: cuFadeIn 0.2s ease-out;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+@keyframes cuFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+@keyframes cuSlideUp {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ======================================================
-   OVERLAY
-====================================================== */
+/* Camada transparente que captura o clique fora do modal */
 #cadastrar-user-modal .modal-overlay {
   position: absolute;
   inset: 0;
@@ -49,38 +68,25 @@
 
 /* ======================================================
    MODAL CONTENT
+   Coluna flex: cabeçalho e ações fixos, corpo rola.
 ====================================================== */
 #cadastrar-user-modal .modal-content {
   position: relative;
-  background: linear-gradient(to bottom, #ffffff, #fafbfc);
-  width: 100%;
-  max-width: 620px;
-  max-height: 90vh;
-  overflow-y: auto;
-  border-radius: 16px;
-  padding: 0;
   z-index: 2;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.15), 
-              0 12px 24px rgba(0, 0, 0, 0.1);
-  animation: slideUp 0.3s ease-out;
-}
-
-#cadastrar-user-modal .modal-content::-webkit-scrollbar {
-  width: 8px;
-}
-
-#cadastrar-user-modal .modal-content::-webkit-scrollbar-track {
-display: none;
-  border-radius: 4px;
-}
-
-#cadastrar-user-modal .modal-content::-webkit-scrollbar-thumb {
-    display:none;
-  border-radius: 4px;
-}
-
-#cadastrar-user-modal .modal-content::-webkit-scrollbar-thumb:hover {
-  display:none;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ag-white);
+  border: 1px solid var(--ag-border);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(20, 38, 91, 0.18),
+              0 8px 20px rgba(37, 99, 235, 0.08);
+  animation: cuSlideUp 0.28s ease-out;
 }
 
 /* ======================================================
@@ -88,158 +94,390 @@ display: none;
 ====================================================== */
 #cadastrar-user-modal .modal-close {
   position: absolute;
-  top: 24px;
-  right: 28px;
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ag-text-soft);
   cursor: pointer;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-  font-size: 1.3rem;
-  font-weight: bold;
+  backdrop-filter: none;
+  transition: background var(--ag-ease), color var(--ag-ease), border-color var(--ag-ease);
+}
+
+#cadastrar-user-modal .modal-close svg {
+  width: 18px;
+  height: 18px;
 }
 
 #cadastrar-user-modal .modal-close:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--ag-surface);
+  border-color: var(--ag-border);
+  color: var(--ag-navy);
+}
 
+#cadastrar-user-modal .modal-close:focus-visible {
+  outline: none;
+  border-color: var(--ag-blue-strong);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
 /* ======================================================
-   HEADER
+   CABEÇALHO
 ====================================================== */
 #cadastrar-user-modal .booking-header {
-  padding: 28px 32px;
-  background: #128489;
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 26px 68px 22px 28px; /* espaço à direita para o botão fechar */
+  background: linear-gradient(180deg, var(--ag-surface) 0%, var(--ag-white) 100%);
+  border-bottom: 1px solid var(--ag-border);
   overflow: hidden;
-  margin-bottom: 0;
 }
 
+/* Faixa decorativa em gradiente (topo) */
 #cadastrar-user-modal .booking-header::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
-  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  opacity: 0.3;
+  bottom: auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--ag-blue-strong), var(--ag-blue) 55%, var(--ag-cyan));
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* Brilho suave no canto, inspirado no login */
+#cadastrar-user-modal .booking-header::after {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -50px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 70%);
+  pointer-events: none;
+}
+
+#cadastrar-user-modal .cu-icone {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--ag-blue-strong), var(--ag-blue) 60%, var(--ag-cyan));
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+}
+
+#cadastrar-user-modal .cu-icone svg {
+  width: 24px;
+  height: 24px;
+}
+
+#cadastrar-user-modal .cu-titulos {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
 }
 
 #cadastrar-user-modal .booking-header h2 {
-  font-size: 1.75rem;
+  margin: 0;
+  padding: 0;
+  font-size: 1.35rem;
   font-weight: 700;
-  color: #ffffff;
-  margin: 0 0 8px 0;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  position: relative;
-  z-index: 1;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ag-navy);
+  text-shadow: none;
 }
 
-#cadastrar-user-modal .booking-header p {
-  font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.9);
-  margin: 0;
-  position: relative;
-  z-index: 1;
+#cadastrar-user-modal .cu-subtitulo {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ag-text-soft);
 }
 
 /* ======================================================
-   FORMULÁRIO
+   FORMULÁRIO / CORPO (rolagem interna)
 ====================================================== */
 #cadastrar-user-modal .booking-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 32px;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
 }
 
-#cadastrar-user-modal .form-group {
-  display: flex;
-  flex-direction: column;
-  padding: 20px;
-  background: white;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  transition: all 0.3s ease;
+#cadastrar-user-modal .cu-body {
+  flex: 1;
+  min-height: 0;
+  padding: 24px 28px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ag-border) transparent;
 }
 
-#cadastrar-user-modal .form-group:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+#cadastrar-user-modal .cu-body::-webkit-scrollbar {
+  width: 6px;
 }
 
-#cadastrar-user-modal .form-group label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #0F1B2E;
-  margin-bottom: 8px;
-  letter-spacing: 0.01em;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-#cadastrar-user-modal .form-group input,
-#cadastrar-user-modal .form-group select {
-  padding: 12px 16px;
-  font-size: 0.95rem;
-  border-radius: 10px;
-  border: 2px solid #e2e8f0;
-  outline: none;
-  transition: all 0.3s ease;
-  background: #fafbfc;
-  font-family: inherit;
-}
-
-#cadastrar-user-modal .form-group input:hover,
-#cadastrar-user-modal .form-group select:hover {
-  border-color: #cbd5e1;
-  background: #ffffff;
-}
-
-#cadastrar-user-modal .form-group input:focus,
-#cadastrar-user-modal .form-group select:focus {
-  border: 2px solid #e2e8f0;
-  background: #ffffff;
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-  transform: translateY(-1px);
+#cadastrar-user-modal .cu-body::-webkit-scrollbar-thumb {
+  background: var(--ag-border);
+  border-radius: 3px;
 }
 
 /* ======================================================
-   LINHAS
+   SEÇÕES
 ====================================================== */
+#cadastrar-user-modal .cu-section {
+  margin-bottom: 28px;
+}
+
+#cadastrar-user-modal .cu-section:last-child {
+  margin-bottom: 0;
+}
+
+#cadastrar-user-modal .section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ag-navy);
+  border-bottom: 1px solid var(--ag-border);
+}
+
+#cadastrar-user-modal .section-title::before {
+  content: '';
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--ag-blue), var(--ag-cyan));
+}
+
+/* ======================================================
+   GRUPOS E LINHAS
+====================================================== */
+#cadastrar-user-modal .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 18px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#cadastrar-user-modal .form-group:hover {
+  box-shadow: none;
+}
+
+#cadastrar-user-modal .form-group:last-child {
+  margin-bottom: 0;
+}
+
 #cadastrar-user-modal .form-row {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: 16px;
-  padding: 20px;
-  background: white;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  transition: all 0.3s ease;
+  margin-bottom: 18px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 #cadastrar-user-modal .form-row:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: none;
+}
+
+#cadastrar-user-modal .form-row:last-child {
+  margin-bottom: 0;
 }
 
 #cadastrar-user-modal .form-row .form-group {
-  padding: 0;
-  border: none;
-  box-shadow: none;
+  margin-bottom: 0;
 }
 
-#cadastrar-user-modal .form-row .form-group:hover {
-  box-shadow: none;
+/* Quando uma linha é seguida por outro grupo, o espaçamento fica por conta da linha */
+#cadastrar-user-modal .form-group label {
+  display: block;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ag-navy);
+}
+
+#cadastrar-user-modal .form-hint {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ag-text-soft);
+}
+
+/* ------------------------------------------------------
+   Wrapper com ícone
+------------------------------------------------------ */
+#cadastrar-user-modal .cu-input {
+  position: relative;
+  display: flex;
+}
+
+#cadastrar-user-modal .cu-icone-campo {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--ag-placeholder);
+  pointer-events: none;
+  transition: color var(--ag-ease);
+}
+
+#cadastrar-user-modal .cu-input:hover .cu-icone-campo,
+#cadastrar-user-modal .cu-input:focus-within .cu-icone-campo {
+  color: var(--ag-blue-strong);
+}
+
+/* ======================================================
+   INPUTS E SELECTS
+====================================================== */
+#cadastrar-user-modal .form-group input,
+#cadastrar-user-modal .form-group select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 14px 12px 44px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--ag-navy);
+  background-color: var(--ag-white);
+  border: 1.5px solid var(--ag-border);
+  border-radius: var(--ag-radius);
+  outline: none;
+  color-scheme: light;
+  transform: none;
+  transition: border-color var(--ag-ease), box-shadow var(--ag-ease), background-color var(--ag-ease);
+}
+
+#cadastrar-user-modal .form-group input::placeholder {
+  color: var(--ag-placeholder);
+}
+
+/* Hover */
+#cadastrar-user-modal .form-group input:hover:not(:disabled),
+#cadastrar-user-modal .form-group select:hover:not(:disabled) {
+  border-color: var(--ag-border-hover);
+  background-color: var(--ag-white);
+}
+
+/* Focus */
+#cadastrar-user-modal .form-group input:focus,
+#cadastrar-user-modal .form-group select:focus {
+  border-color: var(--ag-blue-strong);
+  background-color: var(--ag-white);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+  transform: none;
+}
+
+/* Invalid (somente após interação do usuário) */
+#cadastrar-user-modal .form-group input:user-invalid,
+#cadastrar-user-modal .form-group select:user-invalid {
+  border-color: var(--ag-danger);
+  background-color: #FFFBFB;
+}
+
+#cadastrar-user-modal .form-group input:user-invalid:focus,
+#cadastrar-user-modal .form-group select:user-invalid:focus {
+  border-color: var(--ag-danger);
+  box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.12);
+}
+
+/* Disabled */
+#cadastrar-user-modal .form-group input:disabled,
+#cadastrar-user-modal .form-group select:disabled {
+  background-color: var(--ag-surface);
+  border-color: var(--ag-border);
+  color: var(--ag-placeholder);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+#cadastrar-user-modal .cu-input:has(:disabled) .cu-icone-campo {
+  color: var(--ag-border-hover);
+}
+
+/* ------------------------------------------------------
+   Select (seta azul personalizada)
+------------------------------------------------------ */
+#cadastrar-user-modal .form-group select {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* ------------------------------------------------------
+   Upload de foto
+------------------------------------------------------ */
+#cadastrar-user-modal .form-group input[type="file"] {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-right: 10px;
+  font-size: 0.875rem;
+  color: var(--ag-text-soft);
+  cursor: pointer;
+}
+
+#cadastrar-user-modal .form-group input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ag-blue-strong);
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background var(--ag-ease), border-color var(--ag-ease);
+}
+
+#cadastrar-user-modal .form-group input[type="file"]::file-selector-button:hover {
+  background: #EAF1FF;
+  border-color: var(--ag-border-hover);
 }
 
 /* ======================================================
@@ -248,137 +486,370 @@ display: none;
 #cadastrar-user-modal .form-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 12px;
-  margin-top: 12px;
-  padding: 20px 32px;
-  background: linear-gradient(to top, #f8fafc, #ffffff);
-  border-top: 2px solid #e2e8f0;
-  margin-left: -32px;
-  margin-right: -32px;
-  margin-bottom: -32px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 18px 28px;
+  background: var(--ag-surface);
+  border-top: 1px solid var(--ag-border);
 }
 
-#cadastrar-user-modal .btn-secondary {
-  background: #f1f5f9;
-  color: #475569;
-  border: 2px solid #e2e8f0;
-  padding: 12px 28px;
-  border-radius: 10px;
+#cadastrar-user-modal .btn-secondary,
+#cadastrar-user-modal .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  border-radius: var(--ag-radius);
   cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 0.02em;
+  transition: background var(--ag-ease), border-color var(--ag-ease),
+              box-shadow var(--ag-ease), filter var(--ag-ease);
+}
+
+/* Cancelar — ação secundária */
+#cadastrar-user-modal .btn-secondary {
+  padding: 12px 22px;
+  color: var(--ag-navy);
+  background: var(--ag-white);
+  border: 1.5px solid var(--ag-border);
+  transform: none;
 }
 
 #cadastrar-user-modal .btn-secondary:hover {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
-  transform: translateY(-1px);
+  background: #EAF1FF;
+  border-color: var(--ag-border-hover);
+  transform: none;
 }
 
+#cadastrar-user-modal .btn-secondary:focus-visible {
+  outline: none;
+  border-color: var(--ag-blue-strong);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+/* Adicionar Usuário — ação principal */
 #cadastrar-user-modal .btn-primary {
-  background: #128489;
-  color: #ffffff;
+  padding: 12px 26px;
+  color: #fff;
   border: none;
-  padding: 12px 28px;
-  border-radius: 10px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 0.02em;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-  position: relative;
-  overflow: hidden;
+  background: linear-gradient(135deg, var(--ag-blue-strong) 0%, var(--ag-blue) 55%, var(--ag-cyan) 140%);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+  transform: none;
 }
 
+#cadastrar-user-modal .btn-primary svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Remove o efeito "ripple" antigo */
 #cadastrar-user-modal .btn-primary::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
-  transform: translate(-50%, -50%);
-  transition: width 0.6s, height 0.6s;
-}
-
-#cadastrar-user-modal .btn-primary:hover::before {
-  width: 300px;
-  height: 300px;
+  content: none;
 }
 
 #cadastrar-user-modal .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.36);
+  transform: none;
 }
 
 #cadastrar-user-modal .btn-primary:active {
-  transform: translateY(0);
+  filter: brightness(0.96);
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+}
+
+#cadastrar-user-modal .btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28), 0 6px 16px rgba(37, 99, 235, 0.3);
+}
+
+#cadastrar-user-modal .btn-primary:disabled,
+#cadastrar-user-modal .btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: none;
+  box-shadow: none;
 }
 
 /* ======================================================
-   ESTADOS DE VALIDAÇÃO
+   RESPONSIVO — TABLET / MOBILE (≤ 640px)
+   Modal ancorado na base, como bottom sheet.
 ====================================================== */
-#cadastrar-user-modal .form-group input:invalid:not(:placeholder-shown),
-#cadastrar-user-modal .form-group select:invalid {
-  border: 2px solid #e2e8f0;
-}
+@media (max-width: 640px) {
+  #cadastrar-user-modal.modal.active {
+    padding: 0;
+    align-items: flex-end;
+  }
 
-#cadastrar-user-modal .form-group input:valid:not(:placeholder-shown),
-#cadastrar-user-modal .form-group select:valid:not(:placeholder-shown) {
-  border: 2px solid #e2e8f0;
-}
-
-/* ======================================================
-   RESPONSIVO
-====================================================== */
-@media (max-width: 768px) {
   #cadastrar-user-modal .modal-content {
     max-width: 100%;
-    border-radius: 16px 16px 0 0;
-    max-height: 95vh;
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  #cadastrar-user-modal .modal-close {
+    top: 16px;
+    right: 14px;
   }
 
   #cadastrar-user-modal .booking-header {
-    padding: 20px 24px;
+    padding: 22px 60px 18px 20px;
+    gap: 12px;
+  }
+
+  #cadastrar-user-modal .cu-icone {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
   }
 
   #cadastrar-user-modal .booking-header h2 {
-    font-size: 1.35rem;
+    font-size: 1.2rem;
   }
 
-  #cadastrar-user-modal .booking-form {
-    padding: 24px;
+  #cadastrar-user-modal .cu-subtitulo {
+    font-size: 0.8125rem;
   }
 
-  #cadastrar-user-modal .form-group {
-    padding: 16px;
+  #cadastrar-user-modal .cu-body {
+    padding: 20px;
   }
 
   #cadastrar-user-modal .form-row {
     grid-template-columns: 1fr;
-    padding: 16px;
+    gap: 18px;
+    padding: 0;
+  }
+
+  #cadastrar-user-modal .form-group {
+    padding: 0;
+  }
+
+  /* 16px evita o zoom automático do iOS ao focar nos campos */
+  #cadastrar-user-modal .form-group input,
+  #cadastrar-user-modal .form-group select {
+    font-size: 16px;
   }
 
   #cadastrar-user-modal .form-actions {
-    flex-direction: column-reverse;
-    padding: 16px 24px;
-    margin-left: -24px;
-    margin-right: -24px;
-    margin-bottom: -24px;
+    flex-direction: column-reverse; /* principal em cima */
+    align-items: stretch;
+    gap: 10px;
+    padding: 16px 20px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    margin: 0;
   }
 
   #cadastrar-user-modal .btn-secondary,
   #cadastrar-user-modal .btn-primary {
     width: 100%;
   }
+}
 
-  #cadastrar-user-modal .modal-close {
-    top: 18px;
-    right: 20px;
+/* ======================================================
+   TELAS MUITO BAIXAS (ex.: celular na horizontal)
+====================================================== */
+@media (max-height: 560px) {
+  #cadastrar-user-modal .booking-header {
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+
+  #cadastrar-user-modal .cu-body {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+}
+
+/* ======================================================
+   ACESSIBILIDADE — reduz movimento
+====================================================== */
+@media (prefers-reduced-motion: reduce) {
+  #cadastrar-user-modal.modal.active,
+  #cadastrar-user-modal .modal-content {
+    animation: none !important;
+  }
+
+  #cadastrar-user-modal * {
+    transition: none !important;
+  }
+}
+/* ======================================================
+   UPLOAD DE IMAGEM — MODAL NOVO USUÁRIO
+   Mesmo padrão visual do modal "Cadastrar Equipamento".
+
+   COMO APLICAR: cole este bloco no FINAL de
+   modal_cadastrar_usuario.css. Os estilos antigos de
+   input[type="file"] e ::file-selector-button podem ser
+   removidos; este bloco já os neutraliza dentro de .cu-upload.
+   Usa os tokens --ag-* já existentes no modal.
+====================================================== */
+
+#cadastrar-user-modal .cu-upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 124px;
+  padding: 18px;
+  text-align: center;
+  background: var(--ag-surface);
+  border: 1.5px dashed var(--ag-border-hover);
+  border-radius: var(--ag-radius);
+  transition: border-color var(--ag-ease), background-color var(--ag-ease), box-shadow var(--ag-ease);
+}
+
+#cadastrar-user-modal .cu-upload:hover {
+  border-color: var(--ag-blue);
+  background: #EAF1FF;
+}
+
+#cadastrar-user-modal .cu-upload:focus-within {
+  border-color: var(--ag-blue);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+#cadastrar-user-modal .cu-upload.is-dragover {
+  border-style: solid;
+  border-color: var(--ag-blue);
+  background: #DCEBFF;
+}
+
+/* O input real cobre toda a área (invisível): clique e arrastar-e-soltar nativos */
+#cadastrar-user-modal .form-group.cu-foto-campo .cu-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+#cadastrar-user-modal .form-group.cu-foto-campo .cu-upload input[type="file"]::file-selector-button {
+  display: none;
+}
+
+/* ---------- Estado inicial ---------- */
+#cadastrar-user-modal .cu-upload__idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+#cadastrar-user-modal .cu-upload__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  color: var(--ag-blue);
+  background: var(--ag-white);
+  border: 1px solid var(--ag-border);
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
+}
+
+#cadastrar-user-modal .cu-upload__icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+#cadastrar-user-modal .cu-upload__idle strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ag-navy);
+}
+
+#cadastrar-user-modal .cu-upload__idle small {
+  font-size: 0.8rem;
+  color: var(--ag-text-soft);
+}
+
+/* ---------- Estado com arquivo selecionado ---------- */
+#cadastrar-user-modal .cu-upload__selected {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  pointer-events: none;
+}
+
+#cadastrar-user-modal .cu-upload.has-file {
+  border-style: solid;
+  border-color: var(--ag-blue);
+  background: var(--ag-white);
+}
+
+#cadastrar-user-modal .cu-upload.has-file .cu-upload__idle {
+  display: none;
+}
+
+#cadastrar-user-modal .cu-upload.has-file .cu-upload__selected {
+  display: flex;
+}
+
+#cadastrar-user-modal .cu-upload__preview {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: 12px;
+}
+
+#cadastrar-user-modal .cu-upload__preview[hidden] {
+  display: none;
+}
+
+#cadastrar-user-modal .cu-upload__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+#cadastrar-user-modal .cu-upload__filename {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ag-navy);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#cadastrar-user-modal .cu-upload__info small {
+  font-size: 0.8rem;
+  color: var(--ag-blue-strong);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 640px) {
+  #cadastrar-user-modal .cu-upload {
+    min-height: 116px;
+    padding: 16px;
   }
 }

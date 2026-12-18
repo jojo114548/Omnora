@@ -1,3 +1,4 @@
+
 from repository.notificacao_repository import NotificacaoRepository
 
 
@@ -10,7 +11,6 @@ class NotificacaoService:
         if not titulo or not mensagem:
             raise ValueError("Título e mensagem são obrigatórios")
 
-        # Blindagem contra ENUM inválido
         if tipo not in NotificacaoService.TIPOS_VALIDOS:
             tipo = "info"
 
@@ -26,8 +26,14 @@ class NotificacaoService:
         return NotificacaoRepository.listar_nao_lidas(user_id)
 
     @staticmethod
-    def marcar_lida(notificacao_id):
-        return NotificacaoRepository.marcar_como_lida(notificacao_id)
+    def marcar_lida(notificacao_id, user_id):
+        if not notificacao_id or not user_id:
+            raise ValueError("Dados da notificação inválidos.")
+
+        return NotificacaoRepository.marcar_como_lida(
+            notificacao_id,
+            user_id
+        )
 
     @staticmethod
     def total_nao_lidas(user_id):

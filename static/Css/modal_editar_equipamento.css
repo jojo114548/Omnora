@@ -1,76 +1,168 @@
 /* ======================================================
-   OVERLAY
+   MODAL EDITAR EQUIPAMENTO — OMNORA
+   Todos os seletores são escopados em #modalEditarEquipamento
+   para não conflitar com outros componentes do sistema.
+====================================================== */
+
+/* ---------- Tokens de design (escopados no modal) ---------- */
+#modalEditarEquipamento {
+  --eq-navy: #0f1b4d;
+  --eq-text: #1e2a52;
+  --eq-muted: #5b6b8c;
+  --eq-icon: #7c8db0;
+  --eq-primary: #2563eb;
+  --eq-primary-strong: #1d4ed8;
+  --eq-cyan: #38bdf8;
+  --eq-white: #ffffff;
+  --eq-bg-soft: #f4f8ff;
+  --eq-bg-tint: #eaf2ff;
+  --eq-border: #dbe7fb;
+  --eq-border-soft: #e6eefb;
+  --eq-border-strong: #bfd4f7;
+  --eq-danger: #dc2626;
+  --eq-radius-field: 14px;
+  --eq-gradient: linear-gradient(90deg, #1d4ed8 0%, #2563eb 50%, #38bdf8 100%);
+  --eq-gradient-diag: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #38bdf8 100%);
+}
+
+/* ======================================================
+   OVERLAY DO MODAL
 ====================================================== */
 #modalEditarEquipamento.modal {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(15, 27, 77, 0.55);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: none;
   justify-content: center;
   align-items: center;
   z-index: 1500;
   padding: 20px;
-  animation: fadeIn 0.2s ease-out;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  animation: eqEditFadeIn 0.2s ease-out;
 }
 
 #modalEditarEquipamento.modal.active {
-  display: flex;
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+@keyframes eqEditFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+@keyframes eqEditSlideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* ======================================================
    CONTEÚDO DO MODAL
+   (coluna flex: cabeçalho fixo + corpo com rolagem + rodapé fixo)
 ====================================================== */
 #modalEditarEquipamento .modal-content {
-  background: linear-gradient(to bottom, #ffffff, #fafbfc);
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 620px;
-  max-height: 90vh;
-  overflow-y: auto;
-  border-radius: 16px;
+  max-height: 92vh;
+  max-height: 92dvh;
   padding: 0;
+  overflow: hidden;
   position: relative;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.15), 
-              0 12px 24px rgba(0, 0, 0, 0.1);
-  animation: slideUp 0.3s ease-out;
+  background: var(--eq-white);
+  border: 1px solid var(--eq-border);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(15, 27, 77, 0.22),
+              0 8px 20px rgba(37, 99, 235, 0.08);
+  animation: eqEditSlideUp 0.3s ease-out;
+  color: var(--eq-text);
 }
 
-#modalEditarEquipamento .modal-content::-webkit-scrollbar {
-  width: 8px;
+#modalEditarEquipamento .modal-content *,
+#modalEditarEquipamento .modal-content *::before,
+#modalEditarEquipamento .modal-content *::after {
+  box-sizing: border-box;
 }
 
-#modalEditarEquipamento .modal-content::-webkit-scrollbar-track {
-display: none;
-  border-radius: 4px;
+/* ======================================================
+   CABEÇALHO
+====================================================== */
+#modalEditarEquipamento .eq-header {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 64px 18px 24px;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f7ff 100%);
+  border-bottom: 1px solid var(--eq-border);
+  overflow: hidden;
 }
 
-#modalEditarEquipamento .modal-content::-webkit-scrollbar-thumb {
-  display:none;
-  border-radius: 4px;
+/* Brilho decorativo discreto no canto superior direito */
+#modalEditarEquipamento .eq-header::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -40px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, rgba(56, 189, 248, 0.3), rgba(37, 99, 235, 0.14) 55%, transparent 72%);
+  pointer-events: none;
 }
 
-#modalEditarEquipamento .modal-content::-webkit-scrollbar-thumb:hover {
-   display:none;
+#modalEditarEquipamento .eq-header__icon {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--eq-gradient-diag);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+}
+
+#modalEditarEquipamento .eq-header__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+#modalEditarEquipamento .eq-header__text {
+  position: relative;
+  min-width: 0;
+}
+
+#modalEditarEquipamento .eq-header h2 {
+  margin: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+  text-shadow: none;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--eq-navy);
+}
+
+#modalEditarEquipamento .eq-header h2::before,
+#modalEditarEquipamento .eq-header h2::after {
+  content: none;
+}
+
+#modalEditarEquipamento .eq-header p {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--eq-muted);
 }
 
 /* ======================================================
@@ -78,255 +170,717 @@ display: none;
 ====================================================== */
 #modalEditarEquipamento .close {
   position: absolute;
-  top: 24px;
-  right: 28px;
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  font-size: 1.3rem;
-  font-weight: bold;
-  cursor: pointer;
-  color: #ffffff;
+  top: 50%;
+  right: 18px;
+  transform: translateY(-50%);
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10;
-  border: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  float: none;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--eq-muted);
+  font-size: 1.6rem;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 #modalEditarEquipamento .close:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--eq-primary-strong);
+}
 
+#modalEditarEquipamento .close:active {
+  background: rgba(37, 99, 235, 0.14);
 }
 
 /* ======================================================
-   HEADER
-====================================================== */
-#modalEditarEquipamento h2 {
-  margin: 0;
-  padding: 28px 32px;
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #ffffff;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  position: relative;
-  overflow: hidden;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-#modalEditarEquipamento h2::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  opacity: 0.3;
-  z-index: 0;
-}
-
-/* ======================================================
-   FORMULÁRIO
+   FORMULÁRIO (corpo com rolagem + rodapé fixo)
 ====================================================== */
 #form-editar-equipamento {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 32px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  gap: 0;
 }
 
-#form-editar-equipamento > div {
+#modalEditarEquipamento .eq-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
+  gap: 24px;
+  padding: 22px 24px 26px;
+  background: #ffffff;
+  scrollbar-width: thin;
+  scrollbar-color: var(--eq-border-strong) transparent;
+}
+
+#modalEditarEquipamento .eq-body::-webkit-scrollbar {
+  width: 8px;
+}
+#modalEditarEquipamento .eq-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+#modalEditarEquipamento .eq-body::-webkit-scrollbar-thumb {
+  background: var(--eq-border-strong);
+  border-radius: 8px;
+}
+#modalEditarEquipamento .eq-body::-webkit-scrollbar-thumb:hover {
+  background: #93b4ee;
+}
+
+/* ======================================================
+   SEÇÕES (título com marcador azul + linha divisória)
+====================================================== */
+#modalEditarEquipamento .eq-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#modalEditarEquipamento .eq-section__head {
+  display: flex;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--eq-border-soft);
+}
+
+#modalEditarEquipamento .eq-section__head h3 {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--eq-navy);
 }
 
-#form-editar-equipamento label {
-  font-size: 0.9rem;
+#modalEditarEquipamento .eq-section__head h3::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #38bdf8, #2563eb);
+}
+
+#modalEditarEquipamento .eq-section__hint {
+  margin: -2px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--eq-muted);
+}
+
+/* ======================================================
+   GRID DE CAMPOS (2 colunas no desktop)
+====================================================== */
+#modalEditarEquipamento .eq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+#modalEditarEquipamento .eq-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+#modalEditarEquipamento .eq-field--full {
+  grid-column: 1 / -1;
+}
+
+/* ======================================================
+   LABELS
+====================================================== */
+#modalEditarEquipamento .eq-label {
+  display: block;
+  font-size: 0.84rem;
   font-weight: 600;
-  color: #334155;
-  letter-spacing: 0.01em;
+  color: var(--eq-navy);
 }
 
-#form-editar-equipamento input,
+#modalEditarEquipamento .eq-req {
+  color: var(--eq-primary);
+  margin-left: 2px;
+}
+
+/* ======================================================
+   CAMPOS (input, select, textarea)
+====================================================== */
+#form-editar-equipamento input[type="text"],
+#form-editar-equipamento input[type="number"],
 #form-editar-equipamento select,
 #form-editar-equipamento textarea {
   width: 100%;
-  padding: 12px 16px;
-  font-size: 0.95rem;
-  border-radius: 10px;
-  border: 2px solid #e2e8f0;
-  outline: none;
-  transition: all 0.3s ease;
-  background: #fafbfc;
+  min-height: 44px;
+  padding: 10px 14px;
   font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--eq-text);
+  background: #ffffff;
+  border: 1px solid var(--eq-border);
+  border-radius: var(--eq-radius-field);
+  outline: none;
+  box-shadow: 0 1px 2px rgba(15, 27, 77, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-#form-editar-equipamento input:hover,
+#form-editar-equipamento input::placeholder,
+#form-editar-equipamento textarea::placeholder {
+  color: #94a3c0;
+}
+
+#form-editar-equipamento input[type="text"]:hover,
+#form-editar-equipamento input[type="number"]:hover,
 #form-editar-equipamento select:hover,
 #form-editar-equipamento textarea:hover {
-  border-color: #cbd5e1;
-  background: #ffffff;
+  border-color: var(--eq-border-strong);
 }
 
-#form-editar-equipamento input:focus,
+#form-editar-equipamento input[type="text"]:focus,
+#form-editar-equipamento input[type="number"]:focus,
 #form-editar-equipamento select:focus,
 #form-editar-equipamento textarea:focus {
-  border-color: #667eea;
-  background: #ffffff;
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-  transform: translateY(-1px);
+  border-color: var(--eq-primary);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+  transform: none;
 }
 
+/* Estado de erro (somente após o usuário interagir) */
+#form-editar-equipamento input:user-invalid,
+#form-editar-equipamento select:user-invalid,
+#form-editar-equipamento textarea:user-invalid {
+  border-color: var(--eq-danger);
+}
+
+#form-editar-equipamento input:user-invalid:focus,
+#form-editar-equipamento select:user-invalid:focus,
+#form-editar-equipamento textarea:user-invalid:focus {
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.14);
+}
+
+/* Textarea confortável */
 #form-editar-equipamento textarea {
+  min-height: 112px;
+  line-height: 1.55;
   resize: vertical;
-  min-height: 100px;
 }
 
-/* ======================================================
-   ESPECIFICAÇÕES
-====================================================== */
-#form-editar-equipamento h4 {
-  margin-top: 8px;
-  margin-bottom: 12px;
-  font-size: 1rem;
-  font-weight: 700;
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-#edit-especificacoes-container {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.especificacao-item {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 12px;
-  background: #f8fafc;
-  border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  transition: all 0.3s ease;
-}
-
-.especificacao-item:hover {
-  background: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-}
-
-#edit-especificacoes-container input {
-  font-size: 0.9rem;
-  background: white;
-}
-
-/* ======================================================
-   BOTÃO ADICIONAR ESPECIFICAÇÃO
-====================================================== */
-#form-editar-equipamento button[type="button"] {
-  align-self: flex-start;
-  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
-  border: 2px dashed #7dd3fc;
-  color: #0369a1;
-  font-size: 0.9rem;
-  font-weight: 600;
+/* Select com seta personalizada */
+#form-editar-equipamento select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
   cursor: pointer;
-  padding: 12px 20px;
-  border-radius: 10px;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
 }
 
-#form-editar-equipamento button[type="button"]:hover {
-  background: linear-gradient(135deg, #e0f2fe, #bae6fd);
-  border-color: #38bdf8;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
-}
-
-/* ======================================================
-   BOTÃO SALVAR
-====================================================== */
-#form-editar-equipamento button[type="submit"] {
-  margin-top: 16px;
-  padding: 12px 28px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  border-radius: 10px;
-  border: none;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #ffffff;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 0.02em;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+/* ---------- Campos com ícone à esquerda ---------- */
+#modalEditarEquipamento .eq-input {
   position: relative;
-  overflow: hidden;
 }
 
-#form-editar-equipamento button[type="submit"]::before {
-  content: '';
+#modalEditarEquipamento .eq-input__icon {
   position: absolute;
   top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  color: var(--eq-icon);
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+#modalEditarEquipamento .eq-input:focus-within .eq-input__icon {
+  color: var(--eq-primary);
+}
+
+#form-editar-equipamento .eq-input > :is(input, select) {
+  padding-left: 42px;
+}
+
+/* ======================================================
+   UPLOAD DE IMAGEM
+   O <input type="file" name="image"> cobre toda a área
+   (invisível), mantendo clique e arrastar-e-soltar nativos.
+====================================================== */
+#modalEditarEquipamento .eq-upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 124px;
+  padding: 18px;
+  border: 1.5px dashed var(--eq-border-strong);
+  border-radius: var(--eq-radius-field);
+  background: var(--eq-bg-soft);
+  text-align: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#modalEditarEquipamento .eq-upload:hover {
+  border-color: var(--eq-primary);
+  background: var(--eq-bg-tint);
+}
+
+#modalEditarEquipamento .eq-upload:focus-within {
+  border-color: var(--eq-primary);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+#modalEditarEquipamento .eq-upload.is-dragover {
+  border-style: solid;
+  border-color: var(--eq-primary);
+  background: #dcebff;
+}
+
+#modalEditarEquipamento .eq-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+/* Estado inicial */
+#modalEditarEquipamento .eq-upload__idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+#modalEditarEquipamento .eq-upload__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
-  transform: translate(-50%, -50%);
-  transition: width 0.6s, height 0.6s;
+  background: #ffffff;
+  color: var(--eq-primary);
+  border: 1px solid var(--eq-border);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
 }
 
-#form-editar-equipamento button[type="submit"]:hover::before {
-  width: 300px;
-  height: 300px;
+#modalEditarEquipamento .eq-upload__icon svg {
+  width: 21px;
+  height: 21px;
 }
 
-#form-editar-equipamento button[type="submit"]:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+#modalEditarEquipamento .eq-upload__idle strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--eq-navy);
 }
 
-#form-editar-equipamento button[type="submit"]:active {
-  transform: translateY(0);
+#modalEditarEquipamento .eq-upload__idle small {
+  font-size: 0.8rem;
+  color: var(--eq-muted);
+}
+
+/* Estado com arquivo selecionado */
+#modalEditarEquipamento .eq-upload__selected {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  pointer-events: none;
+}
+
+#modalEditarEquipamento .eq-upload__selected .eq-upload__icon {
+  margin-bottom: 0;
+}
+
+#modalEditarEquipamento .eq-upload__icon--ok {
+  background: var(--eq-gradient-diag);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+#modalEditarEquipamento .eq-upload.has-file {
+  border-style: solid;
+  border-color: var(--eq-primary);
+  background: #ffffff;
+}
+
+#modalEditarEquipamento .eq-upload.has-file .eq-upload__idle {
+  display: none;
+}
+
+#modalEditarEquipamento .eq-upload.has-file .eq-upload__selected {
+  display: flex;
+}
+
+#modalEditarEquipamento .eq-upload__preview {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--eq-border);
+  background: var(--eq-bg-soft);
+}
+
+#modalEditarEquipamento .eq-upload__preview[hidden] {
+  display: none;
+}
+
+#modalEditarEquipamento .eq-upload__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+#modalEditarEquipamento .eq-upload__filename {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--eq-navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modalEditarEquipamento .eq-upload__info small {
+  font-size: 0.8rem;
+  color: var(--eq-primary-strong);
+}
+
+/* Pré-visualização da imagem atual (display controlado pelo JS existente) */
+#modalEditarEquipamento #edit-equipamento-preview-imagem {
+  align-self: flex-start;
+  width: auto;
+  height: auto;
+  max-width: 100% !important;
+  max-height: 180px;
+  margin-top: 4px !important;
+  padding: 6px;
+  object-fit: contain;
+  background: var(--eq-bg-soft);
+  border: 1px solid var(--eq-border);
+  border-radius: var(--eq-radius-field);
+}
+
+/* ======================================================
+   ESPECIFICAÇÕES TÉCNICAS
+   Container preenchido pelo JS: #edit-especificacoes-container
+====================================================== */
+#modalEditarEquipamento #edit-especificacoes-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#modalEditarEquipamento #edit-especificacoes-container:empty {
+  display: none;
+}
+
+/* Campo avulso, caso o JS insira inputs sem o wrapper */
+#modalEditarEquipamento #edit-especificacoes-container > input {
+  width: 100%;
+}
+
+/* Itens criados dinamicamente por addEditEspecificacao() */
+#modalEditarEquipamento #edit-especificacoes-container .especificacao-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: var(--eq-bg-soft);
+  border: 1px solid var(--eq-border);
+  border-radius: var(--eq-radius-field);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#modalEditarEquipamento #edit-especificacoes-container .especificacao-item:hover {
+  border-color: var(--eq-border-strong);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.07);
+}
+
+#modalEditarEquipamento #edit-especificacoes-container .especificacao-item:focus-within {
+  border-color: var(--eq-primary);
+}
+
+#modalEditarEquipamento #edit-especificacoes-container .especificacao-item input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  background: #ffffff;
+  border-color: transparent;
+}
+
+/* Botão de remover (caso o JS gere um dentro do item) */
+#modalEditarEquipamento #edit-especificacoes-container .especificacao-item button {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--eq-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+#modalEditarEquipamento #edit-especificacoes-container .especificacao-item button:hover {
+  background: #fee2e2;
+  color: var(--eq-danger);
+}
+
+/* ---------- Botão "+ Adicionar especificação" ---------- */
+#modalEditarEquipamento .btn-add-spec {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  margin: 0 !important; /* neutraliza style inline antigo, se existir */
+  padding: 10px 18px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--eq-primary-strong);
+  background: linear-gradient(135deg, #eaf2ff, #dbeafe);
+  border: 1px solid var(--eq-border-strong);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+#modalEditarEquipamento .btn-add-spec svg {
+  width: 16px;
+  height: 16px;
+}
+
+#modalEditarEquipamento .btn-add-spec:hover {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+  border-color: #93b4ee;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.22);
+  transform: translateY(-1px);
+}
+
+#modalEditarEquipamento .btn-add-spec:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+#modalEditarEquipamento .btn-add-spec:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+}
+
+/* ======================================================
+   RODAPÉ (ações alinhadas à direita)
+====================================================== */
+#modalEditarEquipamento .eq-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 14px 24px;
+  background: var(--eq-bg-soft);
+  border-top: 1px solid var(--eq-border);
+}
+
+/* Botão principal */
+#modalEditarEquipamento .eq-footer .btn-salvar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 22px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background: var(--eq-gradient);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.26);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+#modalEditarEquipamento .eq-footer .btn-salvar svg {
+  width: 18px;
+  height: 18px;
+}
+
+#modalEditarEquipamento .eq-footer .btn-salvar:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.32);
+}
+
+#modalEditarEquipamento .eq-footer .btn-salvar:active {
+  transform: translateY(0) scale(0.99);
+  filter: brightness(0.97);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26);
+}
+
+#modalEditarEquipamento .eq-footer .btn-salvar:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28), 0 8px 18px rgba(37, 99, 235, 0.26);
+}
+
+/* Botão secundário (Cancelar) */
+#modalEditarEquipamento .eq-footer .btn-cancelar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 22px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--eq-navy);
+  background: #ffffff;
+  border: 1px solid var(--eq-border-strong);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+#modalEditarEquipamento .eq-footer .btn-cancelar:hover {
+  background: var(--eq-bg-tint);
+  border-color: #93b4ee;
+}
+
+#modalEditarEquipamento .eq-footer .btn-cancelar:active {
+  transform: scale(0.99);
+}
+
+#modalEditarEquipamento .eq-footer .btn-cancelar:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
 }
 
 /* ======================================================
    RESPONSIVO
 ====================================================== */
+
+/* Tablet */
 @media (max-width: 768px) {
+  #modalEditarEquipamento.modal {
+    padding: 12px;
+  }
+}
+
+/* Smartphone: uma coluna, modal como "bottom sheet" */
+@media (max-width: 600px) {
+  #modalEditarEquipamento.modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+
   #modalEditarEquipamento .modal-content {
-    max-width: 100%;
-    border-radius: 16px 16px 0 0;
-    max-height: 95vh;
+  margin: 0;
+  top: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  transform: none;
+  float: none;
   }
 
-  #modalEditarEquipamento h2 {
-    padding: 20px 24px;
-    font-size: 1.35rem;
-  }
-
-  #form-editar-equipamento {
-    padding: 24px;
+  #modalEditarEquipamento .eq-header {
+    padding: 16px 56px 14px 18px;
   }
 
   #modalEditarEquipamento .close {
-    top: 18px;
-    right: 20px;
+    right: 12px;
   }
 
-  #form-editar-equipamento button[type="submit"] {
-    width: 100%;
+  #modalEditarEquipamento .eq-body {
+    gap: 22px;
+    padding: 18px 18px 22px;
+  }
+
+  #modalEditarEquipamento .eq-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  #modalEditarEquipamento .eq-upload {
+    min-height: 116px;
+    padding: 16px;
+  }
+
+  #modalEditarEquipamento .btn-add-spec {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  /* Botões em largura total, ação principal no topo */
+  #modalEditarEquipamento .eq-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Respeita preferência por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  #modalEditarEquipamento.modal,
+  #modalEditarEquipamento .modal-content {
+    animation: none;
+  }
+
+  #modalEditarEquipamento *,
+  #modalEditarEquipamento *::before,
+  #modalEditarEquipamento *::after {
+    transition: none !important;
   }
 }

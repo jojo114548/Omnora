@@ -1,20 +1,5 @@
-import psycopg2
 from psycopg2.extras import RealDictCursor
-import os
-
-def get_connection():
-  try:
-        db_url = os.getenv("DATABASE_URL")
-        if not db_url:
-            raise ValueError("DATABASE_URL não encontrada no .env")
-        
-        print(f"Tentando conectar ao banco...") # remova em produção
-        conn = psycopg2.connect(db_url)
-        print("Conexão bem-sucedida!") # remova em produção
-        return conn
-  except Exception as e:
-        print(f"Erro ao conectar ao banco: {e}")
-        raise
+from repository.database import get_connection
 
 
 class RecursosRepository:
@@ -26,7 +11,7 @@ class RecursosRepository:
         conn = get_connection()
         cursor = conn.cursor(cursor_factory=RealDictCursor)
         cursor.execute("""
-            SELECT * FROM nexus.ambientes 
+            SELECT * FROM omnora.ambientes 
             WHERE status = 'Disponivel' 
             ORDER BY name
         """)
@@ -41,7 +26,7 @@ class RecursosRepository:
         conn = get_connection()
         cursor = conn.cursor(cursor_factory=RealDictCursor)
         cursor.execute(
-            "SELECT * FROM nexus.ambientes WHERE id = %s",
+            "SELECT * FROM omnora.ambientes WHERE id = %s",
             (id,)
         )
         ambiente = cursor.fetchone()
@@ -50,23 +35,34 @@ class RecursosRepository:
         return ambiente
     
     @staticmethod
-    def verificar_disponibilidade_ambiente(ambiente_id, data_evento, hora_evento):
-        """Verifica se o ambiente está disponível na data/hora especificada"""
+    def verificar_disponibilidade_ambiente(ambiente_id, data_evento, hora_evento, ignorar_evento_id=None):
+        """Verifica se o ambiente está disponível na data/hora especificada.
+        
+        Se ignorar_evento_id for informado, exclui esse evento da checagem de conflito
+        (usado ao editar um evento, para não considerá-lo conflitante consigo mesmo).
+        """
         conn = get_connection()
         cursor = conn.cursor(cursor_factory=RealDictCursor)
-        
-        cursor.execute("""
+
+        query = """
             SELECT COUNT(*) AS total 
-            FROM nexus.eventos 
+            FROM omnora.eventos 
             WHERE ambiente_id = %s 
-              AND data_evento = %s 
-              AND hora_evento = %s
-        """, (ambiente_id, data_evento, hora_evento))
-        
+            AND data_evento = %s 
+            AND hora_evento = %s
+        """
+        params = [ambiente_id, data_evento, hora_evento]
+
+        if ignorar_evento_id is not None:
+            query += " AND id != %s"
+            params.append(ignorar_evento_id)
+
+        cursor.execute(query, tuple(params))
+
         result = cursor.fetchone()
         cursor.close()
         conn.close()
-        
+
         return result["total"] == 0
     
     # ========== EQUIPAMENTOS ==========
@@ -76,7 +72,7 @@ class RecursosRepository:
         conn = get_connection()
         cursor = conn.cursor(cursor_factory=RealDictCursor)
         cursor.execute("""
-            SELECT * FROM nexus.equipamentos 
+            SELECT * FROM omnora.equipamentos 
             WHERE status = 'Disponivel' 
             ORDER BY name
         """)
@@ -90,50 +86,63 @@ class RecursosRepository:
         conn = get_connection()
         cursor = conn.cursor(cursor_factory=RealDictCursor)
         cursor.execute(
-            "SELECT * FROM nexus.equipamentos WHERE id = %s",
+            "SELECT * FROM omnora.equipamentos WHERE id = %s",
             (id,)
         )
         equipamento = cursor.fetchone()
         cursor.close()
         conn.close()
         return equipamento
-    
+        
     @staticmethod
-    def verificar_disponibilidade_equipamento(equipamento_id, quantidade, data_evento, hora_evento):
-        """Verifica se há equipamentos suficientes disponíveis"""
+    def verificar_disponibilidade_equipamento(equipamento_id, quantidade, data_evento, hora_evento, ignorar_evento_id=None):
+        """Verifica se há equipamentos suficientes disponíveis.
+        
+        Se ignorar_evento_id for informado, exclui as reservas desse evento da soma
+        de equipamentos já reservados (usado ao editar um evento).
+        """
         conn = get_connection()
         cursor = conn.cursor(cursor_factory=RealDictCursor)
-        
+
         # Busca a quantidade disponível
         cursor.execute("""
             SELECT quantidade_disponivel 
-            FROM nexus.equipamentos 
+            FROM omnora.equipamentos 
             WHERE id = %s
         """, (equipamento_id,))
-        
+
         equipamento = cursor.fetchone()
-        
+
         if not equipamento:
             cursor.close()
             conn.close()
             return False
-        
+
         # Verifica quanto já está reservado para o mesmo horário
-        cursor.execute("""
+        query = """
             SELECT COALESCE(SUM(ee.quantidade), 0) AS reservado
-            FROM nexus.eventos_equipamentos ee
-            JOIN nexus.eventos e ON ee.evento_id = e.id
+            FROM omnora.eventos_equipamentos ee
+            JOIN omnora.eventos e ON ee.evento_id = e.id
             WHERE ee.equipamento_id = %s
-              AND e.data_evento = %s
-              AND e.hora_evento = %s
-        """, (equipamento_id, data_evento, hora_evento))
-        
+            AND e.data_evento = %s
+            AND e.hora_evento = %s
+        """
+        params = [equipamento_id, data_evento, hora_evento]
+
+        if ignorar_evento_id is not None:
+            query += " AND e.id != %s"
+            params.append(ignorar_evento_id)
+
+        cursor.execute(query, tuple(params))
+
         result = cursor.fetchone()
         cursor.close()
         conn.close()
-        
+
         disponivel = equipamento["quantidade_disponivel"] - result["reservado"]
         return disponivel >= quantidade
+            
+  
     
     @staticmethod
     def adicionar_equipamentos_evento(evento_id, equipamentos):
@@ -145,7 +154,7 @@ class RecursosRepository:
         
         for equip in equipamentos:
             cursor.execute("""
-                INSERT INTO nexus.eventos_equipamentos 
+                INSERT INTO omnora.eventos_equipamentos 
                 (evento_id, equipamento_id, quantidade)
                 VALUES (%s, %s, %s)
             """, (
@@ -171,8 +180,8 @@ class RecursosRepository:
                 e.id AS equipamento_id,
                 e.name,
                 e.descricao
-            FROM nexus.eventos_equipamentos ee
-            JOIN equipamentos e ON ee.equipamento_id = e.id
+            FROM omnora.eventos_equipamentos ee
+            JOIN omnora.equipamentos e ON ee.equipamento_id = e.id
             WHERE ee.evento_id = %s
         """, (evento_id,))
         
@@ -180,7 +189,8 @@ class RecursosRepository:
         cursor.close()
         conn.close()
         return equipamentos
-    
+
+
     @staticmethod
     def remover_equipamentos_evento(evento_id):
         """Remove todos os equipamentos de um evento"""
@@ -188,10 +198,46 @@ class RecursosRepository:
         cursor = conn.cursor()
         
         cursor.execute("""
-            DELETE FROM nexus.eventos_equipamentos 
+            DELETE FROM omnora.eventos_equipamentos 
             WHERE evento_id = %s
         """, (evento_id,))
         
         conn.commit()
         cursor.close()
         conn.close()
+
+    @staticmethod
+    def atualizar_equipamentos_evento(evento_id, equipamentos):
+        """Atualiza os equipamentos vinculados a um evento.
+        
+        Remove todos os vínculos antigos e insere os novos.
+        equipamentos: lista de dicts com {equipamento_id, quantidade}
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+        try:
+            # Remove vínculos antigos
+            cursor.execute("""
+                DELETE FROM omnora.eventos_equipamentos
+                WHERE evento_id = %s
+            """, (evento_id,))
+
+            # Insere os novos vínculos
+            for equip in equipamentos:
+                cursor.execute("""
+                    INSERT INTO omnora.eventos_equipamentos
+                    (evento_id, equipamento_id, quantidade)
+                    VALUES (%s, %s, %s)
+                """, (
+                    evento_id,
+                    equip["equipamento_id"],
+                    equip["quantidade"]
+                ))
+
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            raise e
+        finally:
+            cursor.close()
+            conn.close()

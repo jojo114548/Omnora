@@ -1,0 +1,900 @@
+/* ======================================================
+   MODAL EDITAR EVENTO — OMNORA
+   Todos os seletores são escopados em #modal-editar-evento
+   para não conflitar com outros componentes do sistema.
+====================================================== */
+
+/* ---------- Tokens de design (escopados no modal) ---------- */
+#modal-editar-evento {
+  --eq-navy: #0f1b4d;
+  --eq-text: #1e2a52;
+  --eq-muted: #5b6b8c;
+  --eq-icon: #7c8db0;
+  --eq-primary: #2563eb;
+  --eq-primary-strong: #1d4ed8;
+  --eq-cyan: #38bdf8;
+  --eq-white: #ffffff;
+  --eq-bg-soft: #f4f8ff;
+  --eq-bg-tint: #eaf2ff;
+  --eq-border: #dbe7fb;
+  --eq-border-soft: #e6eefb;
+  --eq-border-strong: #bfd4f7;
+  --eq-danger: #dc2626;
+  --eq-radius-field: 14px;
+  --eq-gradient: linear-gradient(90deg, #1d4ed8 0%, #2563eb 50%, #38bdf8 100%);
+  --eq-gradient-diag: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #38bdf8 100%);
+}
+
+/* ======================================================
+   OVERLAY DO MODAL
+====================================================== */
+#modal-editar-evento.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 27, 77, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1400;
+  padding: 20px;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  animation: eqEventoFadeIn 0.2s ease-out;
+}
+
+#modal-editar-evento.modal-overlay[style*="flex"],
+#modal-editar-evento.modal-overlay.active {
+  display: flex;
+}
+
+@keyframes eqEventoFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes eqEventoSlideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ======================================================
+   CONTEÚDO DO MODAL
+   (coluna flex: cabeçalho fixo + corpo com rolagem + rodapé fixo)
+====================================================== */
+#modal-editar-evento .modal-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 620px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  background: var(--eq-white);
+  border: 1px solid var(--eq-border);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(15, 27, 77, 0.22),
+              0 8px 20px rgba(37, 99, 235, 0.08);
+  animation: eqEventoSlideUp 0.3s ease-out;
+  color: var(--eq-text);
+}
+
+#modal-editar-evento .modal-container *,
+#modal-editar-evento .modal-container *::before,
+#modal-editar-evento .modal-container *::after {
+  box-sizing: border-box;
+}
+
+/* ======================================================
+   CABEÇALHO
+====================================================== */
+#modal-editar-evento .eq-header {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 64px 18px 24px;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f7ff 100%);
+  border-bottom: 1px solid var(--eq-border);
+  overflow: hidden;
+}
+
+/* Brilho decorativo discreto no canto superior direito */
+#modal-editar-evento .eq-header::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -40px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, rgba(56, 189, 248, 0.3), rgba(37, 99, 235, 0.14) 55%, transparent 72%);
+  pointer-events: none;
+}
+
+#modal-editar-evento .eq-header__icon {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--eq-gradient-diag);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+}
+
+#modal-editar-evento .eq-header__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+#modal-editar-evento .eq-header__text {
+  position: relative;
+  min-width: 0;
+}
+
+#modal-editar-evento .eq-header h2 {
+  margin: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+  text-shadow: none;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--eq-navy);
+}
+
+#modal-editar-evento .eq-header h2::before,
+#modal-editar-evento .eq-header h2::after {
+  content: none;
+}
+
+#modal-editar-evento .eq-header p {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--eq-muted);
+}
+
+/* ======================================================
+   BOTÃO FECHAR
+====================================================== */
+#modal-editar-evento .close {
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  float: none;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--eq-muted);
+  font-size: 1.6rem;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+#modal-editar-evento .close:hover {
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--eq-primary-strong);
+}
+
+#modal-editar-evento .close:active {
+  background: rgba(37, 99, 235, 0.14);
+}
+
+/* ======================================================
+   FORMULÁRIO (corpo com rolagem + rodapé fixo)
+====================================================== */
+#form-editar-evento {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+
+#modal-editar-evento .eq-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 22px 24px 26px;
+  background: #ffffff;
+  scrollbar-width: thin;
+  scrollbar-color: var(--eq-border-strong) transparent;
+}
+
+#modal-editar-evento .eq-body::-webkit-scrollbar {
+  width: 8px;
+}
+#modal-editar-evento .eq-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+#modal-editar-evento .eq-body::-webkit-scrollbar-thumb {
+  background: var(--eq-border-strong);
+  border-radius: 8px;
+}
+#modal-editar-evento .eq-body::-webkit-scrollbar-thumb:hover {
+  background: #93b4ee;
+}
+
+/* ======================================================
+   SEÇÕES (título com marcador azul + linha divisória)
+====================================================== */
+#modal-editar-evento .eq-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#modal-editar-evento .eq-section__head {
+  display: flex;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--eq-border-soft);
+}
+
+#modal-editar-evento .eq-section__head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--eq-navy);
+}
+
+#modal-editar-evento .eq-section__head h3::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #38bdf8, #2563eb);
+}
+
+#modal-editar-evento .eq-section__hint {
+  margin: -2px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--eq-muted);
+}
+
+/* ======================================================
+   GRID DE CAMPOS (2 colunas no desktop)
+====================================================== */
+#modal-editar-evento .eq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+#modal-editar-evento .eq-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+#modal-editar-evento .eq-field--full {
+  grid-column: 1 / -1;
+}
+
+/* ======================================================
+   LABELS
+====================================================== */
+#modal-editar-evento .eq-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--eq-navy);
+}
+
+#modal-editar-evento .eq-req {
+  color: var(--eq-primary);
+  margin-left: 2px;
+}
+
+/* ======================================================
+   CAMPOS (input, select, textarea)
+====================================================== */
+#form-editar-evento input[type="text"],
+#form-editar-evento input[type="number"],
+#form-editar-evento input[type="date"],
+#form-editar-evento input[type="time"],
+#form-editar-evento select,
+#form-editar-evento textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--eq-text);
+  background: #ffffff;
+  border: 1px solid var(--eq-border);
+  border-radius: var(--eq-radius-field);
+  outline: none;
+  box-shadow: 0 1px 2px rgba(15, 27, 77, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#form-editar-evento input::placeholder,
+#form-editar-evento textarea::placeholder {
+  color: #94a3c0;
+}
+
+#form-editar-evento input[type="text"]:hover,
+#form-editar-evento input[type="number"]:hover,
+#form-editar-evento input[type="date"]:hover,
+#form-editar-evento input[type="time"]:hover,
+#form-editar-evento select:hover,
+#form-editar-evento textarea:hover {
+  border-color: var(--eq-border-strong);
+}
+
+#form-editar-evento input[type="text"]:focus,
+#form-editar-evento input[type="number"]:focus,
+#form-editar-evento input[type="date"]:focus,
+#form-editar-evento input[type="time"]:focus,
+#form-editar-evento select:focus,
+#form-editar-evento textarea:focus {
+  border-color: var(--eq-primary);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+  transform: none;
+}
+
+/* Estado de erro (somente após o usuário interagir) */
+#form-editar-evento input:user-invalid,
+#form-editar-evento select:user-invalid,
+#form-editar-evento textarea:user-invalid {
+  border-color: var(--eq-danger);
+}
+
+#form-editar-evento input:user-invalid:focus,
+#form-editar-evento select:user-invalid:focus,
+#form-editar-evento textarea:user-invalid:focus {
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.14);
+}
+
+/* Textarea confortável */
+#form-editar-evento textarea {
+  min-height: 112px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+/* Select com seta personalizada */
+#form-editar-evento select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+}
+
+/* ---------- Campos com ícone à esquerda ---------- */
+#modal-editar-evento .eq-input {
+  position: relative;
+}
+
+#modal-editar-evento .eq-input__icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  color: var(--eq-icon);
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+#modal-editar-evento .eq-input:focus-within .eq-input__icon {
+  color: var(--eq-primary);
+}
+
+#form-editar-evento .eq-input > :is(input, select) {
+  padding-left: 42px;
+}
+
+/* ======================================================
+   UPLOAD DE IMAGEM
+   O <input type="file" name="image"> cobre toda a área
+   (invisível), mantendo clique e arrastar-e-soltar nativos.
+====================================================== */
+#modal-editar-evento .eq-upload {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 124px;
+  padding: 18px;
+  border: 1.5px dashed var(--eq-border-strong);
+  border-radius: var(--eq-radius-field);
+  background: var(--eq-bg-soft);
+  text-align: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#modal-editar-evento .eq-upload:hover {
+  border-color: var(--eq-primary);
+  background: var(--eq-bg-tint);
+}
+
+#modal-editar-evento .eq-upload:focus-within {
+  border-color: var(--eq-primary);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+#modal-editar-evento .eq-upload.is-dragover {
+  border-style: solid;
+  border-color: var(--eq-primary);
+  background: #dcebff;
+}
+
+#modal-editar-evento .eq-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+/* Estado inicial */
+#modal-editar-evento .eq-upload__idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+#modal-editar-evento .eq-upload__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--eq-primary);
+  border: 1px solid var(--eq-border);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
+}
+
+#modal-editar-evento .eq-upload__icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+#modal-editar-evento .eq-upload__idle strong {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--eq-navy);
+}
+
+#modal-editar-evento .eq-upload__idle small {
+  font-size: 0.8rem;
+  color: var(--eq-muted);
+}
+
+/* Estado com arquivo selecionado */
+#modal-editar-evento .eq-upload__selected {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  pointer-events: none;
+}
+
+#modal-editar-evento .eq-upload__selected .eq-upload__icon {
+  margin-bottom: 0;
+}
+
+#modal-editar-evento .eq-upload__icon--ok {
+  background: var(--eq-gradient-diag);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+#modal-editar-evento .eq-upload.has-file {
+  border-style: solid;
+  border-color: var(--eq-primary);
+  background: #ffffff;
+}
+
+#modal-editar-evento .eq-upload.has-file .eq-upload__idle {
+  display: none;
+}
+
+#modal-editar-evento .eq-upload.has-file .eq-upload__selected {
+  display: flex;
+}
+
+#modal-editar-evento .eq-upload__preview {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--eq-border);
+  background: var(--eq-bg-soft);
+}
+
+#modal-editar-evento .eq-upload__preview[hidden] {
+  display: none;
+}
+
+#modal-editar-evento .eq-upload__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+#modal-editar-evento .eq-upload__filename {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--eq-navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modal-editar-evento .eq-upload__info small {
+  font-size: 0.8rem;
+  color: var(--eq-primary-strong);
+}
+
+/* ======================================================
+   DICAS DE CAMPO (.form-hint)
+====================================================== */
+#modal-editar-evento .form-hint {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--eq-muted);
+}
+
+#modal-editar-evento .form-hint:empty {
+  display: none;
+}
+
+/* ======================================================
+   PRÉ-VISUALIZAÇÃO DA IMAGEM (display controlado pelo JS existente)
+====================================================== */
+#modal-editar-evento #edit-evento-preview-imagem {
+  align-self: flex-start;
+  width: auto;
+  height: auto;
+  max-width: 100% !important;
+  max-height: 180px;
+  margin-top: 4px !important;
+  padding: 6px;
+  object-fit: contain;
+  background: var(--eq-bg-soft);
+  border: 1px solid var(--eq-border);
+  border-radius: var(--eq-radius-field);
+}
+
+/* ======================================================
+   EQUIPAMENTOS (linhas dinâmicas)
+   Container: #edit-evento-equipamentos-container
+====================================================== */
+#modal-editar-evento #edit-evento-equipamentos-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#modal-editar-evento .equipamento-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px;
+  background: var(--eq-bg-soft);
+  border: 1px solid var(--eq-border);
+  border-radius: var(--eq-radius-field);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#modal-editar-evento .equipamento-item:hover {
+  border-color: var(--eq-border-strong);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.07);
+}
+
+#modal-editar-evento .equipamento-item:focus-within {
+  border-color: var(--eq-primary);
+}
+
+#modal-editar-evento .equipamento-item select {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  border-color: transparent;
+}
+
+#modal-editar-evento .equipamento-item .quantidade-input {
+  flex: 0 0 92px;
+  width: 92px;
+  min-width: 0;
+  text-align: center;
+  border-color: transparent;
+}
+
+#modal-editar-evento .btn-remove-equipamento {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 0;
+  color: var(--eq-danger);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#modal-editar-evento .btn-remove-equipamento:hover {
+  background: var(--eq-danger);
+  border-color: var(--eq-danger);
+  color: #ffffff;
+}
+
+/* ---------- Botão "Adicionar Equipamento" ---------- */
+#modal-editar-evento .btn-adicionar-equipamento {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  margin: 0;
+  padding: 10px 18px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--eq-primary-strong);
+  background: linear-gradient(135deg, #eaf2ff, #dbeafe);
+  border: 1px solid var(--eq-border-strong);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+#modal-editar-evento .btn-adicionar-equipamento svg {
+  width: 16px;
+  height: 16px;
+}
+
+#modal-editar-evento .btn-adicionar-equipamento:hover {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+  border-color: #93b4ee;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.22);
+  transform: translateY(-1px);
+}
+
+#modal-editar-evento .btn-adicionar-equipamento:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+#modal-editar-evento .btn-adicionar-equipamento:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+}
+
+/* ======================================================
+   RODAPÉ (ações alinhadas à direita)
+====================================================== */
+#modal-editar-evento .eq-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 14px 24px;
+  background: var(--eq-bg-soft);
+  border-top: 1px solid var(--eq-border);
+}
+
+/* Botão principal */
+#modal-editar-evento .eq-footer .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 22px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background: var(--eq-gradient);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.26);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+#modal-editar-evento .eq-footer .btn-primary svg {
+  width: 18px;
+  height: 18px;
+}
+
+#modal-editar-evento .eq-footer .btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.32);
+}
+
+#modal-editar-evento .eq-footer .btn-primary:active {
+  transform: translateY(0) scale(0.99);
+  filter: brightness(0.97);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26);
+}
+
+#modal-editar-evento .eq-footer .btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28), 0 8px 18px rgba(37, 99, 235, 0.26);
+}
+
+/* Botão secundário (Cancelar) */
+#modal-editar-evento .eq-footer .btn-cancelar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 22px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--eq-navy);
+  background: #ffffff;
+  border: 1px solid var(--eq-border-strong);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+#modal-editar-evento .eq-footer .btn-cancelar:hover {
+  background: var(--eq-bg-tint);
+  border-color: #93b4ee;
+}
+
+#modal-editar-evento .eq-footer .btn-cancelar:active {
+  transform: scale(0.99);
+}
+
+#modal-editar-evento .eq-footer .btn-cancelar:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+}
+
+/* ======================================================
+   RESPONSIVO
+====================================================== */
+
+/* Tablet */
+@media (max-width: 768px) {
+  #modal-editar-evento.modal-overlay {
+    padding: 12px;
+  }
+}
+
+/* Smartphone: uma coluna, modal como "bottom sheet" */
+@media (max-width: 600px) {
+  #modal-editar-evento.modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  #modal-editar-evento .modal-container {
+    max-width: 100%;
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+
+  #modal-editar-evento .eq-header {
+    padding: 16px 56px 14px 18px;
+  }
+
+  #modal-editar-evento .close {
+    right: 12px;
+  }
+
+  #modal-editar-evento .eq-body {
+    gap: 22px;
+    padding: 18px 18px 22px;
+  }
+
+  #modal-editar-evento .eq-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  #modal-editar-evento .eq-upload {
+    min-height: 116px;
+    padding: 16px;
+  }
+
+  #modal-editar-evento .btn-adicionar-equipamento {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  /* Botões em largura total, ação principal no topo */
+  #modal-editar-evento .eq-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Respeita preferência por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  #modal-editar-evento.modal-overlay,
+  #modal-editar-evento .modal-container {
+    animation: none;
+  }
+
+  #modal-editar-evento *,
+  #modal-editar-evento *::before,
+  #modal-editar-evento *::after {
+    transition: none !important;
+  }
+}

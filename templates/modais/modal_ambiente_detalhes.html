@@ -1,27 +1,88 @@
 <link rel="stylesheet" href="/static/Css/modal_detalhes_ambiente.css">
 
-<div id="modal-detalhes-ambiente" class="modal" role="dialog" aria-modal="true" aria-labelledby="md-nome">
+<div id="modal-detalhes-ambiente" class="modal" role="dialog" aria-modal="true" aria-labelledby="md-ambiente-nome">
     <div class="modal-content">
-        <span class="close" onclick="fecharModalDetalhesAmbiente()" role="button" aria-label="Fechar" tabindex="0">&times;</span>
 
-        <img id="md-imagem" alt="Foto do ambiente">
-
-        <h2 id="md-nome"></h2>
-
-        <div class="info">
-            <p><strong>Status:</strong> <span id="md-status"></span></p>
-            <p><strong>Capacidade:</strong> <span id="md-capacidade"></span></p>
-            <p><strong>Localização:</strong> <span id="md-localizacao"></span></p>
+        <!-- Capa: imagem + disponibilidade + fechar -->
+        <div class="modal-header-wrap">
+            <span class="close" onclick="fecharModalDetalhesAmbiente()" role="button" aria-label="Fechar" tabindex="0">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </span>
+            <img id="md-ambiente-imagem" alt="Foto do ambiente">
+            <span id="md-ambiente-status" class="status"></span>
         </div>
 
-        <h4>Sobre o Ambiente</h4>
-        <p id="md-descricao"></p>
+        <div class="modal-body">
 
-        <div class="modal-recursos">
-            <h4>Recursos</h4>
-            <ul id="md-recursos"></ul>
+            <h2 id="md-ambiente-nome"></h2>
+
+            <p class="section-title">Sobre o ambiente</p>
+            <p id="md-ambiente-descricao" class="descricao"></p>
+
+            <div class="modal-recursos">
+                <h4>Recursos</h4>
+                <ul id="md-ambiente-recursos"></ul>
+            </div>
+
+            <div class="info">
+                <h4>Informações adicionais</h4>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <span class="info-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </span>
+                        <span class="info-text"><strong>Capacidade</strong><span id="md-ambiente-capacidade"></span></span>
+                    </div>
+                    <div class="info-card">
+                        <span class="info-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5.5-8 12-8 12s-8-6.5-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        </span>
+                        <span class="info-text"><strong>Localização</strong><span id="md-ambiente-localizacao"></span></span>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 </div>
 
 <script src="/static/Javascript/detalhes_ambientes.js"></script>
+<script>
+  // Ajustes apenas de interface. Nada aqui altera regra de negócio:
+  // o script LÊ o texto que o detalhes_ambientes.js já insere no status
+  // e aplica um atributo visual; também anima o fechamento.
+  (function () {
+    var modal = document.getElementById('modal-detalhes-ambiente');
+    var statusEl = document.getElementById('md-ambiente-status');
+
+    // Cor do selo de disponibilidade conforme o texto exibido
+    function atualizarStatus() {
+      if (!statusEl) return;
+      var t = (statusEl.textContent || '').toLowerCase();
+      var estado = 'disponivel';
+      if (/manuten/.test(t)) estado = 'manutencao';
+      else if (/ocupad|reservad|indispon/.test(t)) estado = 'ocupado';
+      statusEl.setAttribute('data-estado', estado);
+    }
+    if (statusEl) {
+      atualizarStatus();
+      new MutationObserver(atualizarStatus).observe(statusEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    // Animação de saída: aguarda a transição e só então chama o fechamento original
+    var fecharOriginal = window.fecharModalDetalhesAmbiente;
+    if (typeof fecharOriginal === 'function' && modal) {
+      window.fecharModalDetalhesAmbiente = function () {
+        var self = this, args = arguments;
+        if (!modal.classList.contains('active') || modal.classList.contains('closing')) {
+          return fecharOriginal.apply(self, args);
+        }
+        modal.classList.add('closing');
+        setTimeout(function () {
+          modal.classList.remove('closing');
+          fecharOriginal.apply(self, args);
+        }, 200);
+      };
+    }
+  })();
+</script>

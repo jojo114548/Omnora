@@ -1,93 +1,312 @@
- <link rel="stylesheet" href="/static/Css/modal_cadastrar_usuario.css">
- <div id="cadastrar-user-modal" class="modal" >
-        <div class="modal-overlay"  onclick="FecharCadastrar()"></div>
-        <div class="modal-content modal-booking">
-            <button class="modal-close"  onclick="FecharCadastrar()">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-            </button>
-            <div class="booking-header">
-                <h2>Adicionar Novo Usuário</h2>
-               
-            </div>
-            <form id="cadastrar-user-Adm" class="booking-form"  action="/novo-usuario" method="POST"  enctype="multipart/form-data">
-               <div class="form-group">
-    <label for="user-image">Foto de Perfil</label>
-    <input type="file" id="user-image" name="image" accept="image/*">
-</div>
-                <div class="form-group">
-                    <label for="user-name">Nome Completo</label>
-                    <input type="text" id="user-name" name="name" placeholder="Nome do usuário" required>
-                </div>
-                <div class="form-group">
-                    <label for="user-email">E-mail</label>
-                    <input type="email" id="user-email" name="email" placeholder="email@exemplo.com" required>
-                </div>
-                <div class="form-group">
-    <label for="user-cpf">CPF</label>
+<!--
+  ======================================================
+  MODAL DE ADICIONAR NOVO USUÁRIO — OMNORA (redesign)
+  ------------------------------------------------------
+  Preservado (usado pelo JS / Flask):
+  #cadastrar-user-modal, .modal (+ .active alternado pelo JS),
+  .modal-overlay (clique fora fecha), .modal-content, .modal-booking,
+  .modal-close, .booking-header, #cadastrar-user-Adm, .booking-form,
+  action="/novo-usuario" method="POST" enctype="multipart/form-data",
+  #user-image, #user-name, #user-email, #user-cpf, #user-rg,
+  #user-telefone, #user-data-nascimento, #user-role, #user-status,
+  #user-password, .form-group, .form-row, .form-actions,
+  .btn-primary, .btn-secondary, FecharCadastrar(),
+  e todos os name / type / required / maxlength / minlength /
+  placeholder / opções dos selects.
+
+  Os campos foram agrupados em seções e em linhas de 2 colunas
+  (CPF+RG, Telefone+Nascimento, Função+Status); os IDs não mudaram,
+  então máscaras e validações do JS continuam funcionando.
+  ======================================================
+-->
+
+<!-- Opcional: só inclua se a fonte Inter ainda não for carregada pelo sistema -->
+<!-- <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"> -->
+
+<link rel="stylesheet" href="/static/Css/modal_cadastrar_usuario.css">
+
+<div id="cadastrar-user-modal" class="modal">
+  <div class="modal-overlay" onclick="FecharCadastrar()"></div>
+
+  <div class="modal-content modal-booking" role="dialog" aria-modal="true" aria-labelledby="cu-titulo">
+
+    <!-- Botão fechar -->
+    <button type="button" class="modal-close" aria-label="Fechar" onclick="FecharCadastrar()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <!-- ================= CABEÇALHO ================= -->
+    <div class="booking-header">
+      <span class="cu-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10" cy="8" r="3.6"/>
+          <path d="M3.5 21a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>
+        </svg>
+      </span>
+      <div class="cu-titulos">
+        <h2 id="cu-titulo">Adicionar Novo Usuário</h2>
+        <p class="cu-subtitulo">Preencha os dados para cadastrar um novo usuário</p>
+      </div>
+    </div>
+
+    <!-- ================= FORMULÁRIO ================= -->
+    <form id="cadastrar-user-Adm" class="booking-form" action="/novo-usuario" method="POST" enctype="multipart/form-data">
+
+      <div class="cu-body">
+
+        <!-- ========== Dados pessoais ========== -->
+        <div class="cu-section">
+          <h3 class="section-title">Dados pessoais</h3>
+
+<div class="form-group cu-foto-campo">
+  <label for="user-image">Foto de Perfil</label>
+
+  <div class="cu-upload">
     <input
-        type="text"
-        id="user-cpf"
-        name="cpf"
-        placeholder="000.000.000-00"
-        required
-        maxlength="14"
-       
+      type="file"
+      id="user-image"
+      name="image"
+      accept="image/*"
+      aria-label="Adicionar foto de perfil"
     >
+
+    <!-- Estado inicial -->
+    <div class="cu-upload__idle">
+      <span class="cu-upload__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <path d="m17 8-5-5-5 5"/>
+          <path d="M12 3v12"/>
+        </svg>
+      </span>
+      <strong>Adicionar foto de perfil</strong>
+      <small>Clique para selecionar ou arraste uma imagem até aqui</small>
+    </div>
+
+    <!-- Estado com arquivo selecionado -->
+    <div class="cu-upload__selected">
+      <img class="cu-upload__preview" alt="Pré-visualização da foto selecionada" hidden>
+      <div class="cu-upload__info">
+        <span class="cu-upload__filename"></span>
+        <small>Clique para trocar a foto</small>
+      </div>
+    </div>
+  </div>
 </div>
- 
-<div class="form-group">
-          <label for="user-rg">RG</label>
-          <input type="text" id="user-rg" name="rg" required>
-        </div>
-    <!-- TELEFONE -->
-    <div class="form-group">
-        <label for="user-telefone">Telefone</label>
-        <input type="text"
-               id="user-telefone"
-               name="telefone"
-               placeholder="(00) 00000-0000">
-    </div>
 
-    <!-- DATA NASCIMENTO -->
-    <div class="form-group">
-        <label for="user-data-nascimento">Data de Nascimento</label>
-        <input type="date"
-               id="user-data-nascimento"
-               name="data_nascimento">
-    </div>
 
- 
-        <div class="form-group">
-            <label for="user-role">Função</label>
-            <select id="user-role" name="role" required>
-                <option value="">Selecione...</option>
-                <option value="admin">Administrador</option>
-                <option value="user">Usuário</option>
-            </select>
+
+          <div class="form-group">
+            <label for="user-name">Nome Completo</label>
+            <div class="cu-input">
+              <svg class="cu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.5"/>
+                <path d="M5 21a7 7 0 0 1 14 0"/>
+              </svg>
+              <input type="text" id="user-name" name="name" placeholder="Nome do usuário" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="user-email">E-mail</label>
+            <div class="cu-input">
+              <svg class="cu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="3"/>
+                <path d="M3.5 7l8.5 6 8.5-6"/>
+              </svg>
+              <input type="email" id="user-email" name="email" placeholder="email@exemplo.com" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="user-cpf">CPF</label>
+              <div class="cu-input">
+                <svg class="cu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="3"/>
+                  <circle cx="9" cy="11" r="2"/>
+                  <path d="M6 16a3.2 3.2 0 0 1 6 0M14.5 10h3.5M14.5 14h3.5"/>
+                </svg>
+                <input
+                  type="text"
+                  id="user-cpf"
+                  name="cpf"
+                  placeholder="000.000.000-00"
+                  required
+                  maxlength="14">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="user-rg">RG</label>
+              <div class="cu-input">
+                <svg class="cu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+                  <path d="M14 3v5h5M9 13h6M9 17h4"/>
+                </svg>
+                <input type="text" id="user-rg" name="rg" placeholder="Número do RG" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- TELEFONE -->
+            <div class="form-group">
+              <label for="user-telefone">Telefone</label>
+              <div class="cu-input">
+                <svg class="cu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>
+                </svg>
+                <input type="text"
+                       id="user-telefone"
+                       name="telefone"
+                       placeholder="(00) 00000-0000">
+              </div>
+            </div>
+
+            <!-- DATA NASCIMENTO -->
+            <div class="form-group">
+              <label for="user-data-nascimento">Data de Nascimento</label>
+              <div class="cu-input">
+                <svg class="cu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4.5" width="18" height="16.5" rx="3"/>
+                  <path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>
+                </svg>
+                <input type="date"
+                       id="user-data-nascimento"
+                       name="data_nascimento">
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="form-group">
-            <label for="user-status">Status</label>
-            <select id="user-status" name="status" required>
-                <option value="ativo">Ativo</option>
-                <option value="inativo">Inativo</option>
-            </select>
-        </div>
-     
-                    
-                <div class="form-group">
-                    <label for="user-password">Senha Temporária</label>
-                    <input type="password" id="user-password" name="senha" placeholder="••••••••" required minlength="6">
-                </div>
-                <div class="form-actions">
-                  
-                    <button type="submit" class="btn-primary">Adicionar Usuário</button>
-                </div>
-            </form>
-        </div>
-    </div>
+        <!-- ========== Acesso ========== -->
+        <div class="cu-section">
+          <h3 class="section-title">Acesso ao sistema</h3>
 
-    <script src="/static/Javascript/cadastrar_usuario.js"></script>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="user-role">Função</label>
+              <div class="cu-input">
+                <svg class="cu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>
+                  <path d="M8.8 12l2.2 2.2 4.2-4.4"/>
+                </svg>
+                <select id="user-role" name="role" required>
+                  <option value="">Selecione...</option>
+                  <option value="admin">Administrador</option>
+                  <option value="user">Usuário</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="user-status">Status</label>
+              <div class="cu-input">
+                <svg class="cu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M8.5 12.3l2.5 2.5 4.5-5"/>
+                </svg>
+                <select id="user-status" name="status" required>
+                  <option value="ativo">Ativo</option>
+                  <option value="inativo">Inativo</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="user-password">Senha Temporária</label>
+            <div class="cu-input">
+              <svg class="cu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="10.5" width="16" height="10.5" rx="3"/>
+                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+              </svg>
+              <input type="password" id="user-password" name="senha" placeholder="••••••••" required minlength="6">
+            </div>
+            <small class="form-hint">Mínimo de 6 caracteres.</small>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= AÇÕES ================= -->
+      <div class="form-actions">
+
+        <button type="submit" class="btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="8" r="3.6"/>
+            <path d="M3.5 21a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>
+          </svg>
+          Adicionar Usuário
+        </button>
+        <button type="button" class="btn-secondary" onclick="FecharCadastrar()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+  (function () {
+    var modal = document.getElementById('cadastrar-user-modal');
+    var input = document.getElementById('user-image');
+    if (!modal || !input) return;
+
+    var zone = input.closest('.cu-upload');
+    var nameEl = zone.querySelector('.cu-upload__filename');
+    var preview = zone.querySelector('.cu-upload__preview');
+    var objectUrl = null;
+
+    function revoke() {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+        objectUrl = null;
+      }
+    }
+
+    // Reflete o estado atual do input (arquivo escolhido ou vazio)
+    function sync() {
+      revoke();
+      var file = input.files && input.files[0];
+      if (!file) {
+        zone.classList.remove('has-file');
+        nameEl.textContent = '';
+        preview.hidden = true;
+        preview.removeAttribute('src');
+        return;
+      }
+      nameEl.textContent = file.name;
+      if (file.type && file.type.indexOf('image/') === 0) {
+        objectUrl = URL.createObjectURL(file);
+        preview.src = objectUrl;
+        preview.hidden = false;
+      } else {
+        preview.hidden = true;
+      }
+      zone.classList.add('has-file');
+    }
+
+    input.addEventListener('change', sync);
+
+    ['dragenter', 'dragover'].forEach(function (evt) {
+      input.addEventListener(evt, function () { zone.classList.add('is-dragover'); });
+    });
+    ['dragleave', 'drop'].forEach(function (evt) {
+      input.addEventListener(evt, function () { zone.classList.remove('is-dragover'); });
+    });
+
+    // Limpa o feedback quando o modal abre/fecha (o JS alterna style="display" ou a classe)
+    if (window.MutationObserver) {
+      new MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
+
+    if (input.form) {
+      input.form.addEventListener('reset', function () { setTimeout(sync, 0); });
+    }
+  })();
+</script>
+
+<script src="/static/Javascript/cadastrar_usuario.js"></script>

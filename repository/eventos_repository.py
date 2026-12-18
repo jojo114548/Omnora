@@ -1,26 +1,22 @@
-import psycopg2
 from psycopg2.extras import RealDictCursor
-import os
+from repository.database import get_connection
 
-def get_connection():
-  try:
-        db_url = os.getenv("DATABASE_URL")
-        if not db_url:
-            raise ValueError("DATABASE_URL não encontrada no .env")
-        
-        print(f"Tentando conectar ao banco...") # remova em produção
-        conn = psycopg2.connect(db_url)
-        print("Conexão bem-sucedida!") # remova em produção
-        return conn
-  except Exception as e:
-        print(f"Erro ao conectar ao banco: {e}")
-        raise
+from psycopg2.errors import UniqueViolation
 
+
+MESES_ABREV_PT = {
+    1: "JAN", 2: "FEV", 3: "MAR", 4: "ABR",
+    5: "MAI", 6: "JUN", 7: "JUL", 8: "AGO",
+    9: "SET", 10: "OUT", 11: "NOV", 12: "DEZ"
+}
 
 class EventosRepository:
 
     @staticmethod
     def listar():
+         
+        EventosRepository.atualizar_eventos_vencidos()  # ← conclui os vencidos antes de listar
+
         conn = get_connection()
         cursor = conn.cursor(cursor_factory=RealDictCursor)
         try:
@@ -39,14 +35,30 @@ class EventosRepository:
                     e.image,
                     e.ambiente_id,
                     e.created_at,
+                      e.status,
                     a.name AS ambiente_nome,
                     a.capacidade AS ambiente_capacidade,
                     a.type AS ambiente_tipo
-                FROM nexus.eventos e
-                LEFT JOIN nexus.ambientes a ON e.ambiente_id = a.id
+                FROM omnora.eventos e
+                LEFT JOIN omnora.ambientes a ON e.ambiente_id = a.id
                 ORDER BY e.data_evento DESC, e.hora_evento DESC
             """)
-            return cursor.fetchall()
+
+            eventos = cursor.fetchall()
+
+            # Converte campos do tipo time (ex: hora_evento) para string,
+                        # e monta o badge de data (dia + mês abreviado)
+            for evento in eventos:
+                if evento.get("hora_evento") is not None:
+                    evento["hora_evento"] = evento["hora_evento"].isoformat()
+                if evento.get("data_evento") is not None:
+                    data_obj = evento["data_evento"]  # ainda é um date aqui
+                    evento["data_evento_iso"] = data_obj.isoformat()  # ex: "2026-07-22"
+                    evento["data_evento_dia"] = f"{data_obj.day:02d}"
+                    evento["data_evento_mes"] = MESES_ABREV_PT[data_obj.month]
+                    evento["data_evento"] = data_obj.strftime("%d/%m/%Y")  # formato de exibição pt-BR
+
+            return eventos
         finally:
             cursor.close()
             conn.close()
@@ -71,15 +83,25 @@ class EventosRepository:
                     e.image,
                     e.ambiente_id,
                     e.created_at,
+                      e.status,
                     a.name AS ambiente_nome,
                     a.capacidade AS ambiente_capacidade,
                     a.type AS ambiente_tipo,
                     a.localizacao AS ambiente_localizacao
-                FROM nexus.eventos e
-                LEFT JOIN nexus.ambientes a ON e.ambiente_id = a.id
+                FROM omnora.eventos e
+                LEFT JOIN omnora.ambientes a ON e.ambiente_id = a.id
                 WHERE e.id = %s
             """, (id,))
-            return cursor.fetchone()
+            evento = cursor.fetchone()
+
+            # Converte campos do tipo time (ex: hora_evento) para string,
+            if evento:
+                if evento.get("hora_evento") is not None:
+                    evento["hora_evento"] = evento["hora_evento"].isoformat()
+                if evento.get("data_evento") is not None:
+                    evento["data_evento"] = evento["data_evento"].isoformat()
+
+            return evento
         finally:
             cursor.close()
             conn.close()
@@ -90,7 +112,7 @@ class EventosRepository:
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                INSERT INTO nexus.eventos
+                INSERT INTO omnora.eventos
                 (titulo, data_evento, hora_evento, localizacao, descricao,
                  participantes, capacidade, instrutor, tipo, image, ambiente_id)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
@@ -124,9 +146,52 @@ class EventosRepository:
     def atualizar(id, dados):
         conn = get_connection()
         cursor = conn.cursor()
+
         try:
+            # Bloqueia o registro do evento durante a atualização.
             cursor.execute("""
-                UPDATE nexus.eventos
+                SELECT participantes, capacidade
+                FROM omnora.eventos
+                WHERE id = %s
+                FOR UPDATE
+            """, (id,))
+
+            evento = cursor.fetchone()
+
+            if not evento:
+                raise ValueError("Evento não encontrado")
+
+            participantes, capacidade_atual = evento
+
+            try:
+                nova_capacidade = int(dados["capacidade"])
+            except (TypeError, ValueError):
+                raise ValueError("A capacidade deve ser um número inteiro")
+
+            if nova_capacidade <= 0:
+                raise ValueError("A capacidade deve ser maior que zero")
+
+            # Consulta a quantidade real de inscrições.
+            cursor.execute("""
+                SELECT COUNT(*)
+                FROM omnora.inscricoes_eventos
+                WHERE evento_id = %s
+            """, (id,))
+
+            total_inscritos = cursor.fetchone()[0]
+
+            # Considera também o contador atual para evitar
+            # reduzir a capacidade abaixo dos participantes registrados.
+            total_participantes = max(participantes, total_inscritos)
+
+            if nova_capacidade < total_participantes:
+                raise ValueError(
+                    f"A capacidade não pode ser menor que o número "
+                    f"de participantes ({total_participantes})."
+                )
+
+            cursor.execute("""
+                UPDATE omnora.eventos
                 SET titulo = %s,
                     data_evento = %s,
                     hora_evento = %s,
@@ -144,7 +209,7 @@ class EventosRepository:
                 dados["hora_evento"],
                 dados["localizacao"],
                 dados.get("descricao"),
-                dados["capacidade"],
+                nova_capacidade,
                 dados.get("instrutor"),
                 dados["tipo"],
                 dados.get("image"),
@@ -152,25 +217,22 @@ class EventosRepository:
                 id
             ))
 
-            if cursor.rowcount == 0:
-                raise ValueError("Evento não encontrado")
-
             conn.commit()
             return True
 
-        except Exception as e:
+        except Exception:
             conn.rollback()
-            raise e
+            raise
+
         finally:
             cursor.close()
             conn.close()
-
     @staticmethod
     def deletar(id):
         conn = get_connection()
         cursor = conn.cursor()
         try:
-            cursor.execute("DELETE FROM nexus.eventos WHERE id = %s", (id,))
+            cursor.execute("DELETE FROM omnora.eventos WHERE id = %s", (id,))
             if cursor.rowcount == 0:
                 raise ValueError("Evento não encontrado")
             conn.commit()
@@ -188,7 +250,7 @@ class EventosRepository:
         try:
             cursor.execute("""
                 SELECT id
-                FROM nexus.inscricoes_eventos
+                FROM omnora.inscricoes_eventos
                 WHERE evento_id = %s AND user_id = %s
             """, (evento_id, user_id))
             return cursor.fetchone() is not None
@@ -200,15 +262,65 @@ class EventosRepository:
     def registrar_inscricao(evento_id, user_id):
         conn = get_connection()
         cursor = conn.cursor()
+
         try:
+            # Bloqueia o evento durante a operação.
+            # Outras inscrições ou alterações de capacidade
+            # para esse evento terão que aguardar.
             cursor.execute("""
-                INSERT INTO nexus.inscricoes_eventos (evento_id, user_id)
+                SELECT participantes, capacidade
+                FROM omnora.eventos
+                WHERE id = %s
+                FOR UPDATE
+            """, (evento_id,))
+
+            evento = cursor.fetchone()
+
+            if not evento:
+                raise ValueError("Evento não encontrado")
+
+            participantes, capacidade = evento
+
+            # Verifica se o usuário já está inscrito.
+            cursor.execute("""
+                SELECT 1
+                FROM omnora.inscricoes_eventos
+                WHERE evento_id = %s AND user_id = %s
+                LIMIT 1
+            """, (evento_id, user_id))
+
+            if cursor.fetchone():
+                raise ValueError("Usuário já inscrito neste evento")
+
+            # Verifica a capacidade dentro da transação.
+            if participantes >= capacidade:
+                raise ValueError("Evento lotado")
+
+            # Registra a inscrição.
+            cursor.execute("""
+                INSERT INTO omnora.inscricoes_eventos
+                    (evento_id, user_id)
                 VALUES (%s, %s)
             """, (evento_id, user_id))
+
+            # Atualiza o contador na mesma transação.
+            cursor.execute("""
+                UPDATE omnora.eventos
+                SET participantes = participantes + 1
+                WHERE id = %s
+            """, (evento_id,))
+
             conn.commit()
-        except Exception as e:
+            return True
+
+        except UniqueViolation:
             conn.rollback()
-            raise e
+            raise ValueError("Usuário já inscrito neste evento")
+
+        except Exception:
+            conn.rollback()
+            raise
+
         finally:
             cursor.close()
             conn.close()
@@ -219,7 +331,7 @@ class EventosRepository:
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                DELETE FROM nexus.inscricoes_eventos
+                DELETE FROM omnora.inscricoes_eventos
                 WHERE evento_id = %s AND user_id = %s
             """, (evento_id, user_id))
 
@@ -240,7 +352,7 @@ class EventosRepository:
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                UPDATE nexus.eventos
+                UPDATE omnora.eventos
                 SET participantes = participantes + 1
                 WHERE id = %s
             """, (evento_id,))
@@ -258,7 +370,7 @@ class EventosRepository:
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                UPDATE nexus.eventos
+                UPDATE omnora.eventos
                 SET participantes = GREATEST(participantes - 1, 0)
                 WHERE id = %s
             """, (evento_id,))
@@ -290,8 +402,8 @@ class EventosRepository:
                     e.image,
                     a.name AS ambiente_nome,
                     a.capacidade AS ambiente_capacidade
-                FROM nexus.eventos e
-                LEFT JOIN nexus.ambientes a ON e.ambiente_id = a.id
+                FROM omnora.eventos e
+                LEFT JOIN omnora.ambientes a ON e.ambiente_id = a.id
                 WHERE e.data_evento >= CURRENT_DATE
                 ORDER BY e.data_evento ASC, e.hora_evento ASC
             """)
@@ -320,8 +432,8 @@ class EventosRepository:
                     e.image,
                     a.name AS ambiente_nome,
                     (e.capacidade - e.participantes) AS vagas_disponiveis
-                FROM nexus.eventos e
-                LEFT JOIN nexus.ambientes a ON e.ambiente_id = a.id
+                FROM omnora.eventos e
+                LEFT JOIN omnora.ambientes a ON e.ambiente_id = a.id
                 WHERE e.participantes < e.capacidade
                   AND e.data_evento >= CURRENT_DATE
                 ORDER BY e.data_evento ASC, e.hora_evento ASC
@@ -350,14 +462,56 @@ class EventosRepository:
                     e.tipo,
                     e.image,
                     a.name AS ambiente_nome
-                FROM nexus.eventos e
-                LEFT JOIN nexus.ambientes a ON e.ambiente_id = a.id
+                FROM omnora.eventos e
+                LEFT JOIN omnora.ambientes a ON e.ambiente_id = a.id
                 WHERE e.titulo ILIKE %s
                    OR e.descricao ILIKE %s
                    OR e.instrutor ILIKE %s
                 ORDER BY e.data_evento DESC
             """, (f"%{termo}%", f"%{termo}%", f"%{termo}%"))
             return cursor.fetchall()
+        finally:
+            cursor.close()
+            conn.close()
+
+
+    @staticmethod
+    def atualizar_eventos_vencidos():
+        """
+        Marca como 'Concluido' todo evento com status 'Ativo' cuja data
+        já passou. Roda automaticamente sempre que os eventos são listados.
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+        try:
+            cursor.execute("""
+                UPDATE omnora.eventos
+                SET status = 'Concluido'
+                WHERE status = 'Ativo'
+                AND data_evento < CURRENT_DATE
+            """)
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            raise e
+        finally:
+            cursor.close()
+            conn.close()
+
+    @staticmethod
+    def atualizar_status(id, status):
+        conn = get_connection()
+        cursor = conn.cursor()
+        try:
+            cursor.execute("""
+                UPDATE omnora.eventos SET status = %s WHERE id = %s
+            """, (status, id))
+            if cursor.rowcount == 0:
+                raise ValueError("Evento não encontrado")
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            raise e
         finally:
             cursor.close()
             conn.close()

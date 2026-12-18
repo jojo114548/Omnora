@@ -1,124 +1,220 @@
+
+
 function modalConfig(event) {
-  if (event) event.preventDefault();
-  document.querySelector(".modal-configuracao").style.display = "flex";
+    if (event) event.preventDefault();
 
-  // Abre Perfil por padrão
-  document.querySelector(".modal-perfil").style.display = "block";
-  document.querySelector(".modal-seguranca").style.display = "none";
-}
+    const modal = document.querySelector(".modal-configuracao");
 
-function FecharConfig() {
-  document.querySelector(".modal-configuracao").style.display = "none";
-}
-
-function perfil() {
-  document.querySelector(".modal-perfil").style.display = "block";
-  document.querySelector(".modal-seguranca").style.display = "none";
-   document.querySelector(".modal-excluir").style.display = "none";
-}
-
-function modalSeguranca() {
-  document.querySelector(".modal-perfil").style.display = "none";
-  document.querySelector(".modal-seguranca").style.display = "block";
-    document.querySelector(".modal-excluir").style.display = "none";
-}
-function ApagarConta(){
-     document.querySelector(".modal-excluir").style.display = "block";
-    document.querySelector(".modal-perfil").style.display = "none";
-  document.querySelector(".modal-seguranca").style.display = "none";
- 
-}
-function alterarSenha(event) {
-  if (event) event.preventDefault();
-
-  // ✅ Pega o ID do data-attribute do formulário
-  const form = document.getElementById("form-alterar-senha");
-  const usuarioId = form.getAttribute("data-user-id");
-
-  const senhaAtual = document.getElementById("senha-atual").value.trim();
-  const senhaNova = document.getElementById("senha-nova").value.trim();
-  const confirmar = document.getElementById("confirmar-senha").value.trim();
-
-  // Validações
-  if (!senhaAtual || !senhaNova || !confirmar) {
-    alert("Preencha todos os campos");
-    return;
-  }
-
-  if (senhaNova !== confirmar) {
-    alert("As senhas não coincidem");
-    return;
-  }
-
-  if (senhaAtual === senhaNova) {
-    alert("A nova senha não pode ser igual à senha atual");
-    return;
-  }
-
-  if (senhaNova.length < 6) {
-    alert("A senha deve ter no mínimo 6 caracteres");
-    return;
-  }
-
-  fetch(`/usuarios/${usuarioId}/senha`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    credentials: "include",
-    body: JSON.stringify({ 
-      senha_atual: senhaAtual,
-      senha_nova: senhaNova 
-    })
-  })
-    .then(res => res.json())
-    .then(res => {
-      if (res.erro) {
-        alert(res.erro);
-        return;
-      }
-
-      alert(res.mensagem || "Senha alterada com sucesso");
-
-      // Limpa os campos
-      document.getElementById("senha-atual").value = "";
-      document.getElementById("senha-nova").value = "";
-      document.getElementById("confirmar-senha").value = "";
-
-      // Volta para Perfil
-      perfil();
-    })
-    .catch(error => {
-      console.error("Erro:", error);
-      alert("Erro ao alterar senha");
-    });
-}
-
-function excluirUsuario(id) {
-    if (!confirm("Tem certeza que deseja excluir sua conta? Essa ação é irreversível.")) {
+    if (!modal) {
+        mostrarErro("Modal de configurações não encontrado.");
         return;
     }
 
+    modal.style.display = "flex";
 
-
-    fetch(`/usuarios/${id}`, {
-        method: 'DELETE',
-        credentials: 'include' // 🔐 envia JWT (OBRIGATÓRIO)
-    })
-    .then(response => response.json().then(data => {
-        if (!response.ok) {
-            throw new Error(data.erro || "Erro desconhecido");
-        }
-        return data;
-    }))
-    .then(data => {
-        alert(data.mensagem);
-
-        //  desloga após excluir a própria conta
-        window.location.href = "/logout";
-    })
-    .catch(error => {
-        console.error("Erro ao excluir conta:", error);
-        alert("Erro ao excluir conta: " + error.message);
-    });
+    // Abre a aba Perfil por padrão
+    switchTab("perfil");
 }
+
+
+function FecharConfig() {
+    const modal = document.querySelector(".modal-configuracao");
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+}
+
+function switchTab(tabName) {
+    if (!tabName) return;
+
+    const aba = document.querySelector(
+        `[data-tab="${tabName}"]`
+    );
+
+    const conteudo = document.getElementById(`tab-${tabName}`);
+
+    if (!aba || !conteudo) {
+        mostrarErro("Não foi possível abrir esta seção.");
+        return;
+    }
+
+    document.querySelectorAll(".tab-item").forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    document.querySelectorAll(".tab-content").forEach(content => {
+        content.classList.remove("active");
+    });
+
+    aba.classList.add("active");
+    conteudo.classList.add("active");
+}
+
+async function alterarSenha(event) {
+    if (event) event.preventDefault();
+
+    const form = document.getElementById("form-alterar-senha");
+
+    if (!form) {
+        mostrarErro("Formulário de alteração de senha não encontrado.");
+        return;
+    }
+
+    const usuarioId = form.getAttribute("data-user-id");
+
+    if (!usuarioId) {
+        mostrarErro("Não foi possível identificar o usuário.");
+        return;
+    }
+
+    const senhaAtual = document.getElementById("senha-atual")?.value.trim();
+    const senhaNova = document.getElementById("senha-nova")?.value.trim();
+    const confirmar = document.getElementById("confirmar-senha")?.value.trim();
+
+    if (!senhaAtual || !senhaNova || !confirmar) {
+        mostrarErro("Preencha todos os campos.");
+        return;
+    }
+
+    if (senhaNova !== confirmar) {
+        mostrarErro("As senhas não coincidem.");
+        return;
+    }
+
+    if (senhaAtual === senhaNova) {
+        mostrarErro("A nova senha não pode ser igual à senha atual.");
+        return;
+    }
+
+    if (senhaNova.length < 6) {
+        mostrarErro("A senha deve ter no mínimo 6 caracteres.");
+        return;
+    }
+
+    const csrfToken = obterCookie("csrf_access_token");
+
+    if (!csrfToken) {
+        mostrarErro("Token de segurança não encontrado. Atualize a página e tente novamente.");
+        return;
+    }
+
+    const btn = form.querySelector('button[type="submit"]');
+    const textoOriginal = btn ? btn.textContent : "Alterar senha";
+
+    try {
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = "Alterando...";
+        }
+
+        const response = await fetch(`/usuarios/${usuarioId}/senha`, {
+            method: "PUT",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": csrfToken
+            },
+            body: JSON.stringify({
+                senha_atual: senhaAtual,
+                senha_nova: senhaNova
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.erro ||
+                data.mensagem ||
+                "Erro ao alterar senha."
+            );
+        }
+
+        if (data.erro) {
+            throw new Error(data.erro);
+        }
+
+        mostrarSucesso(
+            data.mensagem || "Senha alterada com sucesso!"
+        );
+
+        document.getElementById("senha-atual").value = "";
+        document.getElementById("senha-nova").value = "";
+        document.getElementById("confirmar-senha").value = "";
+
+        perfil();
+
+    } catch (error) {
+        console.error("Erro ao alterar senha:", error);
+
+        mostrarErro(
+            error.message || "Erro ao alterar senha."
+        );
+
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = textoOriginal;
+        }
+    }
+}
+
+async function excluirUsuario(id) {
+    if (!id) {
+        mostrarErro("ID do usuário não encontrado.");
+        return;
+    }
+
+    const confirmado = await confirmarAcao({
+        titulo: "Excluir minha conta",
+        mensagem: "Tem certeza que deseja excluir sua conta? Essa ação é irreversível.",
+        textoConfirmar: "Sim, excluir minha conta",
+        textoCancelar: "Cancelar"
+    });
+
+    if (!confirmado) return;
+
+    const csrfToken = obterCookie("csrf_access_token");
+
+    if (!csrfToken) {
+        mostrarErro("Token de segurança não encontrado. Atualize a página e tente novamente.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`/usuarios/${id}`, {
+            method: "DELETE",
+            credentials: "same-origin",
+            headers: {
+                "X-CSRF-TOKEN": csrfToken
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.erro ||
+                data.mensagem ||
+                "Não foi possível excluir sua conta."
+            );
+        }
+
+        mostrarSucesso(
+            data.mensagem || "Conta excluída com sucesso!"
+        );
+
+        setTimeout(() => {
+            window.location.href = "/login";
+        }, 1200);
+
+    } catch (error) {
+        console.error("Erro ao excluir conta:", error);
+
+        mostrarErro(
+            error.message || "Erro ao excluir conta."
+        );
+    }
+}
+

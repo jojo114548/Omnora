@@ -1,53 +1,167 @@
+
+
 function abrirModalDetalhesAmbiente(btn) {
-  const modal = document.getElementById('modal-detalhes-ambiente');
-  modal.style.display = 'block';
+    try {
+        const modal = document.getElementById(
+            "modal-detalhes-ambiente"
+        );
 
-  const card = btn.closest('.card');
+        if (!modal) {
+            mostrarErro("Modal de detalhes do ambiente não encontrado.");
+            return;
+        }
 
-  // Imagem
-  const imgModal = document.getElementById('md-imagem');
-  const img = card.querySelector('.ambiente-imagem');
-  if (img && img.src) {
-    imgModal.src = img.src;
-    imgModal.style.display = 'block';
-  } else {
-    imgModal.style.display = 'none';
-  }
+        const card = btn?.closest(".card");
 
-  // Dados básicos
-  document.getElementById('md-nome').textContent =
-    card.dataset.ambienteNome || 'Não informado';
+        if (!card) {
+            mostrarErro("Não foi possível localizar os dados do ambiente.");
+            return;
+        }
 
-  document.getElementById('md-descricao').textContent =
-    card.dataset.ambienteDescricao || 'Sem descrição disponível';
+        modal.style.display = "block";
 
-  document.getElementById('md-status').textContent =
-    card.dataset.ambienteStatus || '—';
+        const setTextSafe = (id, value, fallback = "Não informado") => {
+            const elemento = document.getElementById(id);
 
-  document.getElementById('md-capacidade').textContent =
-    card.dataset.ambienteCapacidade
-      ? `${card.dataset.ambienteCapacidade} pessoas`
-      : '—';
+            if (elemento) {
+                elemento.textContent = value || fallback;
+            }
+        };
 
-  document.getElementById('md-localizacao').textContent =
-    card.dataset.ambienteLocalizacao || 'Não informado';
+        const imgModal = document.getElementById("md-ambiente-imagem");
+        const img = card.querySelector(".ambiente-imagem");
 
-  // Recursos
-  const lista = document.getElementById('md-recursos');
-  lista.innerHTML = '';
+        if (imgModal) {
+            if (
+                img &&
+                img.src &&
+                img.src !== window.location.href &&
+                !img.src.includes("/None")
+            ) {
+                imgModal.src = img.src;
+                imgModal.style.display = "block";
+            } else {
+                imgModal.src = "";
+                imgModal.style.display = "none";
+            }
+        }
 
-  if (card.dataset.ambienteRecursos) {
-    card.dataset.ambienteRecursos.split('|').forEach(r => {
-      const li = document.createElement('li');
-      li.textContent = r;
-      lista.appendChild(li);
-    });
-  } else {
-    lista.innerHTML = '<li>Não informado</li>';
-  }
+        setTextSafe(
+            "md-ambiente-nome",
+            card.dataset.ambienteNome
+        );
+
+        setTextSafe(
+            "md-ambiente-descricao",
+            card.dataset.ambienteDescricao,
+            "Sem descrição disponível"
+        );
+
+        setTextSafe(
+            "md-ambiente-status",
+            card.dataset.ambienteStatus,
+            "—"
+        );
+
+        setTextSafe(
+            "md-ambiente-capacidade",
+            card.dataset.ambienteCapacidade
+                ? `${card.dataset.ambienteCapacidade} pessoas`
+                : "—",
+            "—"
+        );
+
+        setTextSafe(
+            "md-ambiente-localizacao",
+            card.dataset.ambienteLocalizacao
+        );
+
+        const lista = document.getElementById(
+            "md-ambiente-recursos"
+        );
+
+        if (lista) {
+            lista.innerHTML = "";
+
+            const recursos = card.dataset.ambienteRecursos;
+
+            if (recursos && recursos.trim()) {
+                recursos.split("|").forEach(recurso => {
+                    const valor = recurso.trim();
+
+                    if (!valor) return;
+
+                    const li = document.createElement("li");
+                    li.textContent = valor;
+
+                    lista.appendChild(li);
+                });
+
+                if (lista.children.length === 0) {
+                    const li = document.createElement("li");
+                    li.textContent = "Não informado";
+                    lista.appendChild(li);
+                }
+
+            } else {
+                const li = document.createElement("li");
+                li.textContent = "Não informado";
+                lista.appendChild(li);
+            }
+        }
+
+    } catch (error) {
+        console.error(
+            "Erro ao abrir detalhes do ambiente:",
+            error
+        );
+
+        mostrarErro(
+            "Não foi possível carregar os detalhes do ambiente."
+        );
+    }
 }
-
 
 function fecharModalDetalhesAmbiente() {
-  document.getElementById('modal-detalhes-ambiente').style.display = 'none';
+    const modal = document.getElementById(
+        "modal-detalhes-ambiente"
+    );
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+
+    const imgModal = document.getElementById(
+        "md-ambiente-imagem"
+    );
+
+    if (imgModal) {
+        imgModal.src = "";
+        imgModal.style.display = "none";
+    }
+
+    const lista = document.getElementById(
+        "md-ambiente-recursos"
+    );
+
+    if (lista) {
+        lista.innerHTML = "";
+    }
+
+    const campos = [
+        "md-ambiente-nome",
+        "md-ambiente-descricao",
+        "md-ambiente-status",
+        "md-ambiente-capacidade",
+        "md-ambiente-localizacao"
+    ];
+
+    campos.forEach(id => {
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+            elemento.textContent = "";
+        }
+    });
 }
+

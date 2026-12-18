@@ -1,0 +1,329 @@
+<!--
+  ======================================================
+  MODAL DE EDITAR USUÁRIO (ADM) — OMNORA (redesign)
+  ------------------------------------------------------
+  Preservado (usado pelo JS / Flask):
+  #edit-config-modal-ADM, .modal (style inline alternado pelo JS),
+  .modal-container-ADM, .modal-booking--ADM, .modal-close-ADM,
+  .booking-header-ADM, #edit-config-form-ADM,
+  .booking-form-usuario-ADM (enctype multipart),
+  #edit-user-id-ADM, #edit-usuario-image-atual-ADM,
+  #edit-image-atual-ADM, #edit-usuario-preview-imagem-ADM (.preview),
+  #edit-user-name-ADM, #edit-user-email-ADM, #edit-user-cpf-ADM,
+  #edit-user-rg-ADM, #edit-user-data-nascimento-ADM,
+  #edit-user-telefone-ADM, #edit-user-endereco-ADM,
+  #edit-user-departamento-ADM, #edit-user-funcao-ADM,
+  #edit-user-role-ADM, #edit-user-status-ADM,
+  .form-group, .form-row, .form-actions-ADM,
+  .btn-primary, .btn-secondary, fecharEditarUsuarioADM(),
+  e todos os name / type / required / opções dos selects.
+
+  Os scripts csrf.js e editar_usuario_ADM.js continuam
+  sendo carregados exatamente como antes.
+  ======================================================
+-->
+
+<!-- Opcional: só inclua se a fonte Inter ainda não for carregada pelo sistema -->
+<!-- <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"> -->
+
+<link rel="stylesheet" href="/static/Css/modal_usuario_edite_Admin.css">
+
+
+<div id="edit-config-modal-ADM" class="modal" style="display:none;">
+
+  <div class="modal-container-ADM modal-booking--ADM" role="dialog" aria-modal="true" aria-labelledby="eu-titulo">
+
+    <!-- Botão fechar -->
+    <button type="button" class="modal-close-ADM" aria-label="Fechar" onclick="fecharEditarUsuarioADM()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
+
+    <!-- ================= CABEÇALHO ================= -->
+    <div class="booking-header-ADM">
+      <span class="eu-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>
+        </svg>
+      </span>
+      <div class="eu-titulos">
+        <h2 id="eu-titulo">Editar Usuário</h2>
+        <p>Atualize os dados do usuário</p>
+      </div>
+    </div>
+
+    <!-- ================= FORMULÁRIO ================= -->
+    <form id="edit-config-form-ADM" class="booking-form-usuario-ADM" enctype="multipart/form-data">
+
+      <input type="hidden" id="edit-user-id-ADM" name="id">
+      <input type="hidden" id="edit-usuario-image-atual-ADM" name="image_atual">
+
+      <div class="eu-body">
+
+        <!-- ========== Foto de perfil ========== -->
+        <div class="eu-section">
+          <h3 class="section-title">Foto de perfil</h3>
+
+          <div class="eu-foto">
+            <img id="edit-usuario-preview-imagem-ADM" class="preview" alt="Pré-visualização da foto de perfil">
+
+
+<div class="form-group eu-foto-campo">
+  <label for="edit-image-atual-ADM">Alterar foto</label>
+
+  <div class="eu-upload">
+    <input
+      type="file"
+      id="edit-image-atual-ADM"
+      name="image"
+      aria-label="Alterar foto de perfil"
+    >
+
+    <!-- Estado inicial -->
+    <div class="eu-upload__idle">
+      <span class="eu-upload__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <path d="m17 8-5-5-5 5"/>
+          <path d="M12 3v12"/>
+        </svg>
+      </span>
+      <strong>Alterar foto de perfil</strong>
+      <small>Clique para selecionar ou arraste uma imagem até aqui</small>
+    </div>
+
+    <!-- Estado com nova foto selecionada -->
+    <div class="eu-upload__selected">
+      <span class="eu-upload__icon eu-upload__icon--ok" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5"/>
+        </svg>
+      </span>
+      <div class="eu-upload__info">
+        <span class="eu-upload__filename"></span>
+        <small>Nova foto selecionada · clique para trocar</small>
+      </div>
+    </div>
+  </div>
+
+  <small class="form-hint">Envie uma nova imagem para substituir a atual.</small>
+</div>
+
+          </div>
+        </div>
+
+        <!-- ========== Dados pessoais ========== -->
+        <div class="eu-section">
+          <h3 class="section-title">Dados pessoais</h3>
+
+          <div class="form-group">
+            <label for="edit-user-name-ADM">Nome</label>
+            <div class="eu-input">
+              <svg class="eu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.5"/>
+                <path d="M5 21a7 7 0 0 1 14 0"/>
+              </svg>
+              <input type="text" id="edit-user-name-ADM" name="name" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-user-email-ADM">Email</label>
+            <div class="eu-input">
+              <svg class="eu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="3"/>
+                <path d="M3.5 7l8.5 6 8.5-6"/>
+              </svg>
+              <input type="email" id="edit-user-email-ADM" name="email" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-user-cpf-ADM">CPF</label>
+              <div class="eu-input">
+                <svg class="eu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="3"/>
+                  <circle cx="9" cy="11" r="2"/>
+                  <path d="M6 16a3.2 3.2 0 0 1 6 0M14.5 10h3.5M14.5 14h3.5"/>
+                </svg>
+                <input type="text" id="edit-user-cpf-ADM" name="cpf" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="edit-user-rg-ADM">RG</label>
+              <div class="eu-input">
+                <svg class="eu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+                  <path d="M14 3v5h5M9 13h6M9 17h4"/>
+                </svg>
+                <input type="text" id="edit-user-rg-ADM" name="rg">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-user-data-nascimento-ADM">Data de Nascimento</label>
+              <div class="eu-input">
+                <svg class="eu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4.5" width="18" height="16.5" rx="3"/>
+                  <path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>
+                </svg>
+                <input type="date" id="edit-user-data-nascimento-ADM" name="data_nascimento">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="edit-user-telefone-ADM">Telefone</label>
+              <div class="eu-input">
+                <svg class="eu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>
+                </svg>
+                <input type="text" id="edit-user-telefone-ADM" name="telefone">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-user-endereco-ADM">Endereço</label>
+            <div class="eu-input">
+              <svg class="eu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/>
+                <circle cx="12" cy="9.5" r="2.5"/>
+              </svg>
+              <input type="text" id="edit-user-endereco-ADM" name="endereco">
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== Informações profissionais ========== -->
+        <div class="eu-section">
+          <h3 class="section-title">Informações profissionais</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-user-departamento-ADM">Departamento</label>
+              <div class="eu-input">
+                <svg class="eu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20"/>
+                  <path d="M8 7h4M8 11h4M8 15h4"/>
+                </svg>
+                <input type="text" id="edit-user-departamento-ADM" name="departamento">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="edit-user-funcao-ADM">Função</label>
+              <div class="eu-input">
+                <svg class="eu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="7" width="18" height="13" rx="3"/>
+                  <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>
+                </svg>
+                <input type="text" id="edit-user-funcao-ADM" name="funcao">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== Acesso ========== -->
+        <div class="eu-section">
+          <h3 class="section-title">Acesso ao sistema</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-user-role-ADM">Perfil</label>
+              <div class="eu-input">
+                <svg class="eu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>
+                  <path d="M8.8 12l2.2 2.2 4.2-4.4"/>
+                </svg>
+                <select id="edit-user-role-ADM" name="role">
+                  <option value="admin">Administrador</option>
+                  <option value="user">Usuário</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="edit-user-status-ADM">Status</label>
+              <div class="eu-input">
+                <svg class="eu-icone-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M8.5 12.3l2.5 2.5 4.5-5"/>
+                </svg>
+                <select id="edit-user-status-ADM" name="status">
+                  <option value="ativo">Ativo</option>
+                  <option value="inativo">Inativo</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= AÇÕES ================= -->
+      <div class="form-actions-ADM">
+
+        <button type="submit" class="btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M8.5 12.3l2.5 2.5 4.5-5"/>
+          </svg>
+          Salvar
+        </button>
+                <button type="button" class="btn-secondary" onclick="fecharEditarUsuarioADM()">Cancelar</button>
+
+      </div>
+
+    </form>
+  </div>
+</div>
+<script>
+  (function () {
+    var modal = document.getElementById('edit-config-modal-ADM');
+    var input = document.getElementById('edit-image-atual-ADM');
+    if (!modal || !input) return;
+
+    var zone = input.closest('.eu-upload');
+    var nameEl = zone.querySelector('.eu-upload__filename');
+
+    // Reflete o estado atual do input (arquivo escolhido ou vazio)
+    function sync() {
+      var file = input.files && input.files[0];
+      if (file) {
+        nameEl.textContent = file.name;
+        zone.classList.add('has-file');
+      } else {
+        nameEl.textContent = '';
+        zone.classList.remove('has-file');
+      }
+    }
+
+    input.addEventListener('change', sync);
+
+    ['dragenter', 'dragover'].forEach(function (evt) {
+      input.addEventListener(evt, function () { zone.classList.add('is-dragover'); });
+    });
+    ['dragleave', 'drop'].forEach(function (evt) {
+      input.addEventListener(evt, function () { zone.classList.remove('is-dragover'); });
+    });
+
+    // Limpa o feedback quando o modal abre/fecha (o JS alterna style="display" ou a classe)
+    if (window.MutationObserver) {
+      new MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
+
+    if (input.form) {
+      input.form.addEventListener('reset', function () { setTimeout(sync, 0); });
+    }
+  })();
+</script>
+
+<script src="/static/Javascript/csrf.js"></script>
+<script src="/static/Javascript/editar_usuario_ADM.js"></script>

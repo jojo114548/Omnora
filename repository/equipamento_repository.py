@@ -1,20 +1,6 @@
-import psycopg2
 from psycopg2.extras import RealDictCursor
-import os
+from repository.database import get_connection
 
-def get_connection():
-  try:
-        db_url = os.getenv("DATABASE_URL")
-        if not db_url:
-            raise ValueError("DATABASE_URL não encontrada no .env")
-        
-        print(f"Tentando conectar ao banco...") # remova em produção
-        conn = psycopg2.connect(db_url)
-        print("Conexão bem-sucedida!") # remova em produção
-        return conn
-  except Exception as e:
-        print(f"Erro ao conectar ao banco: {e}")
-        raise
 
 class EquipamentoRepository:
 
@@ -37,8 +23,8 @@ class EquipamentoRepository:
                     e.image,
                     e.created_at,
                     STRING_AGG(es.especificacao, ' | ') AS especificacoes
-                FROM nexus.equipamentos e
-                LEFT JOIN nexus.equipamentos_especificacoes es 
+                FROM omnora.equipamentos e
+                LEFT JOIN omnora.equipamentos_especificacoes es 
                     ON e.id = es.equipamento_id
                 GROUP BY e.id, e.name, e.categoria, e.status, e.descricao, e.marca, e.modelo, e.condicao, e.quantidade_disponivel, e.image, e.created_at
                 ORDER BY e.name
@@ -67,8 +53,8 @@ class EquipamentoRepository:
                     e.image,
                     e.created_at,
                     STRING_AGG(es.especificacao, ' | ') AS especificacoes
-                FROM nexus.equipamentos e
-                LEFT JOIN nexus.equipamentos_especificacoes es 
+                FROM omnora.equipamentos e
+                LEFT JOIN omnora.equipamentos_especificacoes es 
                     ON e.id = es.equipamento_id
                 WHERE e.id = %s
                 GROUP BY e.id, e.name, e.categoria, e.status, e.descricao, e.marca, e.modelo, e.condicao, e.quantidade_disponivel, e.image, e.created_at
@@ -84,7 +70,7 @@ class EquipamentoRepository:
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                INSERT INTO nexus.equipamentos
+                INSERT INTO omnora.equipamentos
                 (name, categoria, status, descricao, marca, modelo, condicao, quantidade_disponivel, image)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING id
@@ -118,7 +104,7 @@ class EquipamentoRepository:
             for especificacao in especificacoes:
                 if especificacao.strip():
                     cursor.execute("""
-                        INSERT INTO nexus.equipamentos_especificacoes
+                        INSERT INTO omnora.equipamentos_especificacoes
                         (equipamento_id, especificacao)
                         VALUES (%s, %s)
                     """, (equipamento_id, especificacao.strip()))
@@ -136,7 +122,7 @@ class EquipamentoRepository:
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                UPDATE nexus.equipamentos
+                UPDATE omnora.equipamentos
                 SET name = %s,
                     categoria = %s,
                     status = %s,
@@ -164,14 +150,14 @@ class EquipamentoRepository:
                 raise ValueError("Equipamento não encontrado")
 
             cursor.execute("""
-                DELETE FROM nexus.equipamentos_especificacoes
+                DELETE FROM omnora.equipamentos_especificacoes
                 WHERE equipamento_id = %s
             """, (equipamento.id,))
 
             for especificacao in equipamento.especificacoes:
                 if especificacao.strip():
                     cursor.execute("""
-                        INSERT INTO nexus.equipamentos_especificacoes
+                        INSERT INTO omnora.equipamentos_especificacoes
                         (equipamento_id, especificacao)
                         VALUES (%s, %s)
                     """, (equipamento.id, especificacao.strip()))
@@ -191,7 +177,7 @@ class EquipamentoRepository:
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                UPDATE nexus.equipamentos
+                UPDATE omnora.equipamentos
                 SET status = %s
                 WHERE id = %s
             """, (status, equipamento_id))
@@ -224,8 +210,8 @@ class EquipamentoRepository:
                     e.quantidade_disponivel,
                     e.image,
                     STRING_AGG(es.especificacao, ' | ') AS especificacoes
-                FROM nexus.equipamentos e
-                LEFT JOIN nexus.equipamentos_especificacoes es 
+                FROM omnora.equipamentos e
+                LEFT JOIN omnora.equipamentos_especificacoes es 
                     ON e.id = es.equipamento_id
                 WHERE e.name ILIKE %s
                    OR e.categoria ILIKE %s
@@ -248,7 +234,7 @@ class EquipamentoRepository:
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                DELETE FROM nexus.equipamentos
+                DELETE FROM omnora.equipamentos
                 WHERE id = %s
             """, (equipamento_id,))
             conn.commit()
@@ -258,4 +244,3 @@ class EquipamentoRepository:
         finally:
             cursor.close()
             conn.close()
-

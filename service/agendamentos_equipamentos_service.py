@@ -1,5 +1,5 @@
 from repository.agendamentos_equipamentos_repository import AgendamentoEquipamentoRepository
-from service.notificacao_service import NotificacaoService
+
 
 class AgendamentoEquipamentoService:
 
@@ -10,6 +10,6 @@ class AgendamentoEquipamentoService:
         
        """
      
-       return AgendamentoEquipamentoRepository.inserir(dados)
+       return AgendamentoEquipamentoRepository.inserir_com_pendente(dados)
 
     

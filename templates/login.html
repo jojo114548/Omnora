@@ -1,187 +1,230 @@
+
+
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nexus - Sistema de Agendamentos</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/Css/login.css">
+    <meta charset="UTF-8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
+    <title>Omnora — Entrar</title>
 
+    <link rel="stylesheet" href="/static/Css/login.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
+
 <body>
-    <aside class="login-panel" id="login">
-                <div class="login-content">
-                    <div class="login-header">
-                        <h2>Login</h2>
-                    </div>
 
-                    <form class="login-form" action="/login" method="POST">
-                        <div class="form-group">
-                            <label for="email">Usuario</label>
-                            <input type="email" id="email" name="email" placeholder="Usuario" required>
+    <main class="stage">
+
+        <div class="card">
+
+            <!-- ESQUERDA: autenticação -->
+            <section class="form-panel" aria-labelledby="loginTitle">
+
+                <div class="brand">
+                    <img src="/static/assets/Gemini_Generated_Image_a9lf05a9lf05a9lf.png" alt="Omnora">
+                </div>
+
+                <div class="form-body">
+
+                    <h1 id="loginTitle">Bem-vindo <span>de volta!</span></h1>
+
+                    <p class="lead">
+                        Entre com sua conta para continuar sua jornada conosco.
+                    </p>
+
+                    <form id="loginForm" action="/login" method="POST">
+
+                        <div class="field" style="--i:1">
+
+                            <label for="email" class="sr-only">Email</label>
+
+                            <div class="input-wrap">
+
+                                <svg
+                                    class="input-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <rect x="3" y="5" width="18" height="14" rx="3"/>
+                                    <path d="m4 7 8 6 8-6"/>
+                                </svg>
+
+                                <input
+                                    id="email"
+                                    type="email"
+                                    name="email"
+                                    placeholder="Digite seu email"
+                                    autocomplete="email"
+                                    required
+                                >
+
+                            </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="senha">Senha</label>
-                            <input type="password" id="senha" name="senha" placeholder="Senha" required>
+                        <div class="field" style="--i:2">
+
+                            <label for="pass" class="sr-only">Senha</label>
+
+                            <div class="input-wrap">
+
+                                <svg
+                                    class="input-icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <rect x="4.5" y="10.5" width="15" height="10" rx="3"/>
+                                    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+                                    <circle cx="12" cy="15.5" r="1" fill="currentColor"/>
+                                </svg>
+
+                                <input
+                                    id="pass"
+                                    type="password"
+                                    name="senha"
+                                    placeholder="Digite sua senha"
+                                    autocomplete="current-password"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    class="toggle-password"
+                                    onclick="togglePasswordVisibility()"
+                                    aria-label="Mostrar senha"
+                                    aria-pressed="false"
+                                >
+
+                                    <svg
+                                        class="eye-off"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M3 3l18 18"/>
+                                        <path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6a14 14 0 0 1-2.6 3.3M6.6 7.6A14 14 0 0 0 2.5 12C3.5 14 7 18 12 18c1.4 0 2.7-.3 3.8-.8"/>
+                                        <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+                                    </svg>
+
+                                    <svg
+                                        class="eye-on"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M2.5 12C3.5 10 7 6 12 6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6S3.5 14 2.5 12Z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+
+                                </button>
+
+                            </div>
                         </div>
 
-        
+                        <!-- Visual apenas: sem backend de "lembrar-me" / recuperação de senha, por isso o checkbox não tem name e o link não aponta para rota -->
+                        <div class="form-options" style="--i:3">
 
-                        <button type="submit" class="btn-primary">Login</button>
+                            <label class="check">
+                                <input type="checkbox" id="remember">
+                                <span>Lembrar-me</span>
+                            </label>
+
+                            <a href="#" class="link-forgot" onclick="return false;">
+                                Esqueceu sua senha?
+                            </a>
+
+                        </div>
+
+                        <div
+                            class="form-error"
+                            id="formError"
+                            role="alert"
+                            aria-live="polite"
+                            style="display:none;"
+                        ></div>
+
+                        <button class="btn-primary" type="submit" style="--i:4">
+
+                            <svg
+                                class="btn-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.9"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/>
+                                <path d="M10 8l4 4-4 4"/>
+                                <path d="M14 12H4"/>
+                            </svg>
+
+                            <span class="spinner" aria-hidden="true"></span>
+                            <span class="btn-label">Entrar</span>
+
+                        </button>
+
                     </form>
+                </div>
+            </section>
+
+            <!-- DIREITA: apresentação -->
+            <aside class="hero" aria-label="Apresentação do Omnora">
+
+                <img
+                    src="/static/assets/Gemini_Generated_Image_w3fpgpw3fpgpw3fp.png"
+                    class="hero-bg"
+                    alt=""
+                >
+
+                <div class="hero-overlay"></div>
+
+                <span class="hero-arc hero-arc--1" aria-hidden="true"></span>
+                <span class="hero-arc hero-arc--2" aria-hidden="true"></span>
+
+                <div class="hero-copy">
+
+                    <h2>Organize tudo em <span>um único lugar.</span></h2>
+
+                    <p>
+                        Agende ambientes, equipamentos e eventos com rapidez, praticidade e eficiência.
+                    </p>
+
                 </div>
             </aside>
 
-<section class="hero">
-    
-
-    <nav class="navbar">
-        <div class="logo"><img src="/static/imgs/Gemini_Generated_Image_6jenjx6jenjx6jen.png" alt="Nexus" ></div>
-        <button class="btn-nav" onclick="login()">Login 
-        </button>
-    </nav>
-
-    <div class="hero-content">
-        <div class="hero-text">
-            
-            <h1>Leve Seu <span>Agendamento</span> Para o Próximo Nível</h1>
-            <p>Gerencie agendamentos de ambientes, equipamentos e eventos de forma simples e eficiente. Tudo em um só lugar, com facilidade e organização.</p>
-            <div class="hero-actions">
-                <button class="btn-primary-hero">Começar Agora</button>
-            </div>
         </div>
+    </main>
 
-        <div class="hero-image-wrap">
-           
-           <img src="/static/imgs/modelo.png" alt="Usuário do sistema">
-
-           
-        </div>
-    </div>
-
-    <div class="section-lead">
-        <h2>Por que escolher o Nexus?</h2>
-        <p>Três motivos que fazem instituições trocarem planilhas por um sistema de verdade.</p>
-    </div>
-
-    <div class="stats-row">
-        <div class="stat-box">
-            <div class="stat-icon">
-                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                                    <circle cx="9" cy="7" r="4"/>
-                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                                </svg>
-            </div>
-            <div class="stat-info">
-                <strong>Rápido e Intuitivo</strong>
-                <span>Interface moderna e fácil de usar. Faça reservas em poucos cliques e visualize tudo em um só lugar.</span>
-            </div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="9" cy="7" r="4"></circle>
-                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                            </svg>
-            </div>
-            <div class="stat-info">
-                <strong>Controle Total</strong>
-                <span>Acompanhe inscrições, gerencie participantes e tenha visibilidade completa de todos os seus agendamentos.</span>
-            </div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-                            </svg>
-            </div>
-            <div class="stat-info">
-                <strong>Relatórios Detalhados</strong>
-                <span>Análise completa do uso de recursos, histórico de reservas e estatísticas de participação.</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="benefits">
-    <div class="benefits-image reveal">
-        <img src="/static/imgs/perfil-principal.png" alt="Pessoa usando o sistema">
-    </div>
-
-    <div class="benefits-content reveal">
-       
-        <h2>Benefícios do Nosso Sistema de Agendamento</h2>
-
-        <div class="benefit-item">
-            <div class="benefit-icon purple">
-                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                <line x1="16" y1="2" x2="16" y2="6"></line>
-                                <line x1="8" y1="2" x2="8" y2="6"></line>
-                                <line x1="3" y1="10" x2="21" y2="10"></line>
-                            </svg>
-            </div>
-            <div>
-                <h3>Agendamento Inteligente</h3>
-                <p>Sistema automatizado que sugere os melhores horários e ambientes disponíveis para suas necessidades.</p>
-            </div>
-        </div>
-
-        <div class="benefit-item">
-            <div class="benefit-icon pink">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polyline points="12 6 12 12 16 14"/>
-                </svg>
-            </div>
-            <div>
-                <h3>Disponibilidade em Tempo Real</h3>
-                <p>Visualize a disponibilidade de ambientes e equipamentos instantaneamente, sem conflitos de horário.</p>
-            </div>
-        </div>
-
-        <div class="benefit-item">
-            <div class="benefit-icon indigo">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                </svg>
-            </div>
-            <div>
-                <h3>Gestão Completa de Eventos</h3>
-                <p>Organize e gerencie eventos com facilidade, desde o planejamento até a execução, tudo em um só lugar.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<script>
-    const revealEls = document.querySelectorAll('.reveal');
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-            }
-        });
-    }, { threshold: 0.15 });
-
-    revealEls.forEach(el => observer.observe(el));
-
-   
-   function login(){
-     document.getElementById('login').style.display = 'flex';
-      
-   }
-
-</script>
+  <script src="/static/Javascript/login.js"></script>
 
 </body>
 </html>
+
+
