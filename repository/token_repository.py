@@ -14,7 +14,7 @@ class TokenRepository:
                     SELECT
                         EXISTS (
                             SELECT 1
-                            FROM token_blocklist
+                            FROM omnora.token_blocklist
                             WHERE jti = %s
                         )
                         OR NOT EXISTS (
@@ -39,7 +39,7 @@ class TokenRepository:
         try:
             with conn.cursor() as cursor:
                 cursor.execute("""
-                    INSERT INTO token_blocklist (
+                   INSERT INTO omnora.token_blocklist (
                         jti,
                         expira_em
                     )
