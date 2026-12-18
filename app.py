@@ -37,6 +37,16 @@ from repository.usuario_repository import UsuarioRepository
 app = Flask(__name__)
 
 
+# Configura o proxy FORA do bloco __main__, para valer também quando o app
+# for servido pelo gunicorn (que importa "app:app" e não executa o __main__).
+if os.getenv("FLASK_ENV") == "production":
+    app.wsgi_app = ProxyFix(
+        app.wsgi_app,
+        x_for=int(os.getenv("PROXY_FIX_X_FOR", "1")),
+        x_proto=1
+    )
+
+
 #  chave secreta do Flask agora vem do .env, nunca hardcoded.
 
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
@@ -153,18 +163,11 @@ app.register_blueprint(config_bp)
 limiter.init_app(app)
 
 
+# Uso LOCAL apenas (python app.py). Em produção no Render, o servidor é o
+# gunicorn: gunicorn app:app --bind 0.0.0.0:$PORT
 if __name__ == '__main__':
-    debug_mode = os.getenv("FLASK_ENV") == "development"
-
-    # Configura o proxy antes de iniciar o servidor
-    if os.getenv("FLASK_ENV") == "production":
-        app.wsgi_app = ProxyFix(
-            app.wsgi_app,
-            x_for=int(os.getenv("PROXY_FIX_X_FOR", "1")),
-            x_proto=1
-        )
-
     app.run(
         host=os.getenv("FLASK_HOST", "127.0.0.1"),
-        debug=debug_mode
+        port=int(os.getenv("PORT", "5000")),
+        debug=os.getenv("FLASK_ENV") == "development"
     )
