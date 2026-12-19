@@ -421,4 +421,10 @@ O **Omnora** é um projeto de desenvolvimento web que reúne conceitos de progra
 
 O desenvolvimento permitiu aplicar conhecimentos de Python, Flask, PostgreSQL, JavaScript, HTML, CSS e arquitetura de aplicações, além de trabalhar com recursos comuns em sistemas de gerenciamento.
 
+Deploy: https://omnorasistema.onrender.com/
 
+Para testar : 
+UsuarioAdmin :teste@omnora.com
+senha :Admin@123
+UsuarioVisitante :visitante@gmail.com
+senha:User#7735
